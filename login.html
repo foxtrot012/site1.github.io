@@ -7,8 +7,9 @@
   <title>Connexion | Kam’s Shop</title>
   <link rel="icon" type="image/x-icon" href="Icon.ico">
   <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="auth-runtime.css">
 </head>
-<body>
+<body data-auth-page="login">
   <header class="auth-header">
     <a class="brand" href="index.html" aria-label="Kam’s Shop, accueil">
       <img src="Icon.ico" alt="">
@@ -22,7 +23,7 @@
       <div class="auth-story">
         <p class="eyebrow">Kam’s Shop · Espace client</p>
         <h1 id="welcome-title">Ravi de vous revoir.</h1>
-        <p class="story-copy">Retrouvez bientôt vos achats et les nouveautés de la boutique dans votre espace personnel.</p>
+        <p class="story-copy">Connectez-vous pour retrouver votre espace Kam’s Shop.</p>
         <div class="story-decoration" aria-hidden="true">
           <span class="decoration-orbit"></span>
           <span class="decoration-dot"></span>
@@ -38,32 +39,28 @@
         <div class="card-heading">
           <p class="card-kicker">Bienvenue</p>
           <h2>Connexion au compte</h2>
-          <p>Connectez-vous pour accéder à votre espace client.</p>
+          <p>Utilisez l’adresse e-mail associée à votre compte.</p>
         </div>
 
-        <div class="auth-notice" id="auth-status" role="status">
+        <div class="auth-notice" id="auth-status" role="status" aria-live="polite" hidden>
           <span class="notice-icon" aria-hidden="true">i</span>
-          <p><strong>Connexion en préparation.</strong> L’espace client n’est pas encore relié à un service d’authentification. N’entrez pas de mot de passe sur cette page.</p>
+          <p class="auth-status-text"></p>
         </div>
 
-        <form class="login-form" action="login.html" method="post" autocomplete="on">
+        <form class="login-form" id="login-form" method="post" autocomplete="on">
           <label for="email">Adresse e-mail</label>
-          <input id="email" name="username" type="email" placeholder="vous@exemple.com" autocomplete="username" disabled>
+          <input id="email" name="email" type="email" placeholder="vous@exemple.com" autocomplete="username" required>
 
           <div class="password-label">
             <label for="password">Mot de passe</label>
             <a href="login_mot_de_pass_oublie.html">Mot de passe oublié&nbsp;?</a>
           </div>
-          <input id="password" name="password" type="password" placeholder="Votre mot de passe" autocomplete="current-password" disabled>
+          <input id="password" name="password" type="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
 
-          <label class="remember-option" for="remember">
-            <input id="remember" type="checkbox" disabled>
-            <span>Se souvenir de moi</span>
-          </label>
-
-          <button class="submit-button" type="submit" disabled>Connexion bientôt disponible</button>
+          <button class="submit-button" type="submit" disabled>Se connecter</button>
         </form>
 
+        <noscript><p class="form-help">Activez JavaScript pour vous connecter.</p></noscript>
         <p class="signup-prompt">Vous n’avez pas encore de compte&nbsp;? <a href="login_creer.html">Créer un compte</a></p>
       </div>
     </section>
@@ -73,5 +70,8 @@
     <p>© 2026 Kam’s Shop · Conakry, Guinée</p>
     <a href="mailto:moussakamissoko078@gmail.com">Besoin d’aide&nbsp;?</a>
   </footer>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="auth.js"></script>
 </body>
 </html>
