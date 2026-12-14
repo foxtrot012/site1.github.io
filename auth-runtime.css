@@ -1,0 +1,73 @@
+.auth-notice[data-state="error"] {
+  border-color: #efc7c2;
+  color: #7a3028;
+  background: #fff3f1;
+}
+
+.auth-notice[data-state="error"] strong {
+  color: #6b211a;
+}
+
+.auth-notice[data-state="success"] {
+  border-color: #cfe2d3;
+  color: #355b43;
+  background: #f0f7f1;
+}
+
+.auth-notice[data-state="info"] {
+  border-color: #d3e0e3;
+  color: #34545d;
+  background: #f1f7f8;
+}
+
+.login-form input:focus-visible {
+  border-color: var(--deep);
+  outline-offset: 2px;
+}
+
+.login-form > input:disabled {
+  cursor: not-allowed;
+  background: #f1f4f2;
+  opacity: 0.78;
+}
+
+.submit-button {
+  cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.submit-button:not(:disabled):hover {
+  background: var(--deep-hover);
+  transform: translateY(-1px);
+}
+
+.submit-button:disabled {
+  cursor: not-allowed;
+}
+
+.form-help {
+  margin: -4px 0 8px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.account-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.account-panel h3 {
+  margin: 0;
+  color: var(--deep);
+  font-size: 1.1rem;
+}
+
+.account-email {
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--deep);
+  background: #fbfcfb;
+}
