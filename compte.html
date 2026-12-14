@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Votre espace client Kam’s Shop.">
+  <title>Mon compte | Kam’s Shop</title>
+  <link rel="icon" type="image/x-icon" href="Icon.ico">
+  <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="auth-runtime.css">
+</head>
+<body data-auth-page="account">
+  <header class="auth-header">
+    <a class="brand" href="index.html" aria-label="Kam’s Shop, accueil">
+      <img src="Icon.ico" alt="">
+      <span>Kam’s Shop<small>La boutique en ligne</small></span>
+    </a>
+    <a class="back-home" href="index.html"><span aria-hidden="true">←</span> Retour à la boutique</a>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-layout" aria-labelledby="welcome-title">
+      <div class="auth-story">
+        <p class="eyebrow">Kam’s Shop · Espace client</p>
+        <h1 id="welcome-title">Bienvenue chez vous.</h1>
+        <p class="story-copy">Votre session est protégée. Vous pourrez retrouver ici les services liés à votre compte.</p>
+        <div class="story-decoration" aria-hidden="true">
+          <span class="decoration-orbit"></span>
+          <span class="decoration-dot"></span>
+          <div class="decoration-card">
+            <span class="decoration-icon">✦</span>
+            <span>Votre boutique,<br>à portée de main.</span>
+          </div>
+        </div>
+        <a class="story-link" href="index.html">Continuer mes achats <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="auth-card">
+        <div class="card-heading">
+          <p class="card-kicker">Espace client</p>
+          <h2>Mon compte</h2>
+          <p>Vous êtes connecté avec cette adresse e-mail.</p>
+        </div>
+        <div class="auth-notice" id="auth-status" role="status" aria-live="polite">
+          <span class="notice-icon" aria-hidden="true">i</span>
+          <p class="auth-status-text">Vérification de votre session…</p>
+        </div>
+        <div class="account-panel" id="account-panel" hidden>
+          <h3>Adresse du compte</h3>
+          <p class="account-email" id="account-email"></p>
+          <button class="submit-button" id="sign-out" type="button">Se déconnecter</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="auth-footer">
+    <p>© 2026 Kam’s Shop · Conakry, Guinée</p>
+    <a href="mailto:moussakamissoko078@gmail.com">Besoin d’aide&nbsp;?</a>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="auth.js"></script>
+</body>
+</html>
