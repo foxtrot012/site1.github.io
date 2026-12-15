@@ -98,7 +98,10 @@
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: pageUrl("compte.html") }
+          options: {
+            emailRedirectTo: pageUrl("compte.html"),
+            data: { full_name: form.elements["full_name"].value.trim() }
+          }
         });
 
         if (error) {
@@ -225,9 +228,10 @@
   if (page === "account") {
     const panel = document.getElementById("account-panel");
     const emailNode = document.getElementById("account-email");
+    const profileForm = document.getElementById("profile-form");
     const signOut = document.getElementById("sign-out");
 
-    supabase.auth.getUser().then(({ data, error }) => {
+    supabase.auth.getUser().then(async ({ data, error }) => {
       if (error || !data.user) {
         window.location.replace(pageUrl("login.html"));
         return;
@@ -235,10 +239,66 @@
 
       emailNode.textContent = data.user.email || "";
       panel.hidden = false;
+
+      const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("full_name, phone, delivery_address, city")
+        .eq("id", data.user.id)
+        .maybeSingle();
+
+      if (profileError) {
+        showStatus("Le profil n’a pas pu être chargé. Vérifiez sa configuration dans Supabase.", "error");
+        return;
+      }
+
+      if (profileForm && profile) {
+        profileForm.elements["full_name"].value = profile.full_name || "";
+        profileForm.elements.phone.value = profile.phone || "";
+        profileForm.elements["delivery_address"].value = profile.delivery_address || "";
+        profileForm.elements.city.value = profile.city || "";
+      }
+
       if (statusBox) statusBox.hidden = true;
     }).catch(() => {
-      showStatus("Impossible de vérifier la session. Rechargez la page.", "error");
+      showStatus("Impossible de charger votre profil. Rechargez la page.", "error");
     });
+
+    if (profileForm) {
+      profileForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (!profileForm.reportValidity()) return;
+
+        setBusy(profileForm, true, "Enregistrement…");
+        try {
+          const { data: userData, error: userError } = await supabase.auth.getUser();
+          if (userError || !userData.user) {
+            showStatus("Votre session a expiré. Reconnectez-vous puis réessayez.", "error");
+            return;
+          }
+
+          const { error } = await supabase
+            .from("profiles")
+            .update({
+              full_name: profileForm.elements["full_name"].value.trim(),
+              phone: profileForm.elements.phone.value.trim(),
+              delivery_address: profileForm.elements["delivery_address"].value.trim(),
+              city: profileForm.elements.city.value.trim()
+            })
+            .eq("id", userData.user.id);
+
+          if (error) {
+            showStatus("Les informations n’ont pas pu être enregistrées. Vérifiez la configuration du profil.", "error");
+            return;
+          }
+
+          showStatus("Vos informations ont été enregistrées.", "success");
+        } catch {
+          showStatus("Le service est momentanément indisponible. Réessayez.", "error");
+        } finally {
+          setBusy(profileForm, false);
+        }
+      });
+    }
 
     signOut.addEventListener("click", async () => {
       signOut.disabled = true;
