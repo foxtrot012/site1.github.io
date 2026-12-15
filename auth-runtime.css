@@ -71,3 +71,22 @@
   color: var(--deep);
   background: #fbfcfb;
 }
+
+
+.profile-form {
+  margin-top: 2px;
+  padding-top: 17px;
+  border-top: 1px solid #edf1ef;
+}
+
+.profile-form-heading h3 {
+  margin: 0 0 4px;
+  color: var(--deep);
+  font-size: 1.05rem;
+}
+
+.profile-form-heading p {
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
