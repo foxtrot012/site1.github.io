@@ -7,8 +7,9 @@
   <title>Créer un compte | Kam’s Shop</title>
   <link rel="icon" type="image/x-icon" href="Icon.ico">
   <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="auth-runtime.css">
 </head>
-<body>
+<body data-auth-page="signup">
   <header class="auth-header">
     <a class="brand" href="index.html" aria-label="Kam’s Shop, accueil">
       <img src="Icon.ico" alt="">
@@ -21,8 +22,8 @@
     <section class="auth-layout" aria-labelledby="welcome-title">
       <div class="auth-story">
         <p class="eyebrow">Kam’s Shop · Espace client</p>
-        <h1 id="welcome-title">Votre compte, bientôt.</h1>
-        <p class="story-copy">Nous préparons un espace personnel pour mieux retrouver vos achats et vos préférences.</p>
+        <h1 id="welcome-title">Bienvenue chez vous.</h1>
+        <p class="story-copy">Créez votre compte pour rejoindre l’espace client Kam’s Shop.</p>
         <div class="story-decoration" aria-hidden="true">
           <span class="decoration-orbit"></span>
           <span class="decoration-dot"></span>
@@ -38,13 +39,29 @@
         <div class="card-heading">
           <p class="card-kicker">Inscription</p>
           <h2>Créer un compte</h2>
-          <p>L’ouverture de compte sera disponible prochainement.</p>
+          <p>Un e-mail de confirmation vous sera envoyé.</p>
         </div>
-        <div class="auth-notice" role="status">
+
+        <div class="auth-notice" id="auth-status" role="status" aria-live="polite" hidden>
           <span class="notice-icon" aria-hidden="true">i</span>
-          <p><strong>Inscription en préparation.</strong> Cette page ne recueille aucune donnée personnelle.</p>
+          <p class="auth-status-text"></p>
         </div>
-        <button class="submit-button" type="button" disabled>Inscription bientôt disponible</button>
+
+        <form class="login-form" id="signup-form" method="post" autocomplete="on">
+          <label for="signup-email">Adresse e-mail</label>
+          <input id="signup-email" name="email" type="email" placeholder="vous@exemple.com" autocomplete="email" required>
+
+          <label for="signup-password">Mot de passe</label>
+          <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" aria-describedby="password-help" required>
+          <p class="form-help" id="password-help">Au moins 8 caractères.</p>
+
+          <label for="confirm-password">Confirmer le mot de passe</label>
+          <input id="confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8" required>
+
+          <button class="submit-button" type="submit" disabled>Créer mon compte</button>
+        </form>
+
+        <noscript><p class="form-help">Activez JavaScript pour créer un compte.</p></noscript>
         <p class="signup-prompt">Vous avez déjà un compte&nbsp;? <a href="login.html">Se connecter</a></p>
       </div>
     </section>
@@ -54,5 +71,8 @@
     <p>© 2026 Kam’s Shop · Conakry, Guinée</p>
     <a href="mailto:moussakamissoko078@gmail.com">Besoin d’aide&nbsp;?</a>
   </footer>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="auth.js"></script>
 </body>
 </html>

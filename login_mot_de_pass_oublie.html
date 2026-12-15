@@ -7,8 +7,9 @@
   <title>Mot de passe oublié | Kam’s Shop</title>
   <link rel="icon" type="image/x-icon" href="Icon.ico">
   <link rel="stylesheet" href="login.css">
+  <link rel="stylesheet" href="auth-runtime.css">
 </head>
-<body>
+<body data-auth-page="forgot">
   <header class="auth-header">
     <a class="brand" href="index.html" aria-label="Kam’s Shop, accueil">
       <img src="Icon.ico" alt="">
@@ -22,7 +23,7 @@
       <div class="auth-story">
         <p class="eyebrow">Kam’s Shop · Espace client</p>
         <h1 id="welcome-title">On vous aide à retrouver l’accès.</h1>
-        <p class="story-copy">La récupération de compte sera proposée dès que l’espace client sera activé.</p>
+        <p class="story-copy">Demandez un lien sécurisé pour choisir un nouveau mot de passe.</p>
         <div class="story-decoration" aria-hidden="true">
           <span class="decoration-orbit"></span>
           <span class="decoration-dot"></span>
@@ -38,13 +39,21 @@
         <div class="card-heading">
           <p class="card-kicker">Aide à la connexion</p>
           <h2>Mot de passe oublié&nbsp;?</h2>
-          <p>Vous pourrez bientôt recevoir un lien de réinitialisation.</p>
+          <p>Saisissez l’adresse e-mail associée à votre compte.</p>
         </div>
-        <div class="auth-notice" role="status">
+
+        <div class="auth-notice" id="auth-status" role="status" aria-live="polite" hidden>
           <span class="notice-icon" aria-hidden="true">i</span>
-          <p><strong>Service en préparation.</strong> Aucun e-mail n’est collecté ou envoyé depuis cette page.</p>
+          <p class="auth-status-text"></p>
         </div>
-        <button class="submit-button" type="button" disabled>Récupération bientôt disponible</button>
+
+        <form class="login-form" id="forgot-form" method="post" autocomplete="on">
+          <label for="forgot-email">Adresse e-mail</label>
+          <input id="forgot-email" name="email" type="email" placeholder="vous@exemple.com" autocomplete="email" required>
+          <button class="submit-button" type="submit" disabled>Envoyer le lien</button>
+        </form>
+
+        <noscript><p class="form-help">Activez JavaScript pour demander un lien.</p></noscript>
         <p class="signup-prompt"><a href="login.html">← Retour à la connexion</a></p>
       </div>
     </section>
@@ -54,5 +63,8 @@
     <p>© 2026 Kam’s Shop · Conakry, Guinée</p>
     <a href="mailto:moussakamissoko078@gmail.com">Besoin d’aide&nbsp;?</a>
   </footer>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="auth.js"></script>
 </body>
 </html>
