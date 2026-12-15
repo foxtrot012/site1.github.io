@@ -55,12 +55,15 @@
     imageWrap.className = "product-card-image";
 
     const image = document.createElement("img");
-    image.src = safeImageUrl(product.image_url);
-    image.alt = product.name || "Article Kam’s Shop";
-    image.loading = "lazy";
-    image.decoding = "async";
-    if (!image.src) image.hidden = true;
-    imageWrap.append(image);
+    const imageUrl = safeImageUrl(product.image_url);
+    if (imageUrl) {
+      image.src = imageUrl;
+      image.alt = product.name || "Article Kam’s Shop";
+      image.loading = "lazy";
+      image.decoding = "async";
+      imageWrap.append(image);
+      card.append(imageWrap);
+    }
 
     const copy = document.createElement("div");
     copy.className = "product-card-copy";
@@ -86,7 +89,7 @@
     price.textContent = formatPrice(product.price_gnf);
     copy.append(price);
 
-    card.append(imageWrap, copy);
+    card.append(copy);
     return card;
   };
 
