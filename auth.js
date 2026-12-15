@@ -7,6 +7,11 @@
     return new URL(file, new URL(".", window.location.href)).toString();
   }
 
+  function postLoginUrl() {
+    const requestedPage = new URLSearchParams(window.location.search).get("next");
+    return requestedPage === "admin.html" ? pageUrl("admin.html") : pageUrl("compte.html");
+  }
+
   function showStatus(message, state) {
     if (!statusBox) return;
     const text = statusBox.querySelector(".auth-status-text");
@@ -48,7 +53,7 @@
 
     supabase.auth.getSession().then(({ data, error }) => {
       if (!error && data.session) {
-        window.location.replace(pageUrl("compte.html"));
+        window.location.replace(postLoginUrl());
       }
     });
 
@@ -66,7 +71,7 @@
           setFormMessage("Adresse e-mail ou mot de passe incorrect.", "error");
           return;
         }
-        window.location.assign(pageUrl("compte.html"));
+        window.location.assign(postLoginUrl());
       } catch {
         setFormMessage("La connexion a échoué. Vérifiez votre réseau et réessayez.", "error");
       } finally {
@@ -256,6 +261,12 @@
         profileForm.elements.phone.value = profile.phone || "";
         profileForm.elements["delivery_address"].value = profile.delivery_address || "";
         profileForm.elements.city.value = profile.city || "";
+      }
+
+      const adminLink = document.getElementById("admin-link");
+      if (adminLink) {
+        const { data: isSiteAdmin, error: adminError } = await supabase.rpc("is_site_admin");
+        if (!adminError && isSiteAdmin) adminLink.hidden = false;
       }
 
       if (statusBox) statusBox.hidden = true;
