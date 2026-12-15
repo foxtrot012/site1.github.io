@@ -70,6 +70,27 @@ if (searchForm && searchInput && searchStatus && categoryCards.length) {
   searchInput.addEventListener("input", filterCategories);
 }
 
+const accountLinks = Array.from(document.querySelectorAll("[data-auth-link]"));
+const auth = window.shopSupabase?.auth;
+
+if (accountLinks.length && auth) {
+  const updateAccountLinks = (session) => {
+    const isSignedIn = Boolean(session?.user);
+
+    accountLinks.forEach((link) => {
+      link.href = isSignedIn ? link.dataset.accountHref : link.dataset.loginHref;
+      link.textContent = isSignedIn
+        ? link.dataset.signedInLabel
+        : link.dataset.signedOutLabel;
+    });
+  };
+
+  auth.onAuthStateChange((_event, session) => updateAccountLinks(session));
+  auth.getSession().then(({ data, error }) => {
+    if (!error) updateAccountLinks(data.session);
+  }).catch(() => {});
+}
+
 const year = document.querySelector("#current-year");
 if (year) {
   year.textContent = new Date().getFullYear();
