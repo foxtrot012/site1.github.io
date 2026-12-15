@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Administration sécurisée de Kam’s Shop.">
+  <title>Administration | Kam’s Shop</title>
+  <link rel="icon" type="image/x-icon" href="Icon.ico">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="admin-header">
+    <a class="admin-brand" href="index.html">
+      <img src="Icon.ico" alt="">
+      <span>Kam’s Shop<small>Administration</small></span>
+    </a>
+    <a class="store-link" href="index.html">Retour à la boutique <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main class="admin-shell">
+    <div class="admin-intro">
+      <p class="admin-kicker">Espace réservé</p>
+      <h1>Gestion de la boutique</h1>
+      <p>Gérez les produits et consultez les informations des clients.</p>
+    </div>
+
+    <div class="admin-status" id="admin-status" role="status" aria-live="polite">
+      Vérification de l’accès administrateur…
+    </div>
+
+    <div class="admin-workspace" id="admin-workspace" hidden>
+      <div class="admin-toolbar">
+        <p>Connecté en tant que <strong id="admin-email"></strong></p>
+        <button class="admin-button admin-button-quiet" id="admin-sign-out" type="button">Se déconnecter</button>
+      </div>
+
+      <section class="admin-stats" aria-label="Résumé de la boutique">
+        <article class="stat-card">
+          <span>Produits au catalogue</span>
+          <strong id="stat-products">—</strong>
+        </article>
+        <article class="stat-card">
+          <span>Produits visibles</span>
+          <strong id="stat-active-products">—</strong>
+        </article>
+        <article class="stat-card">
+          <span>Profils clients</span>
+          <strong id="stat-customers">—</strong>
+        </article>
+      </section>
+
+      <div class="admin-panels">
+        <section class="admin-panel" id="products">
+          <div class="admin-panel-heading">
+            <div>
+              <p class="admin-kicker">Catalogue</p>
+              <h2>Produits</h2>
+            </div>
+            <button class="admin-button admin-button-primary" id="new-product" type="button">Ajouter un produit</button>
+          </div>
+
+          <form class="product-form" id="product-form" hidden>
+            <input id="product-id" type="hidden">
+            <div class="product-form-heading">
+              <h3 id="product-form-title">Nouveau produit</h3>
+              <button class="admin-button admin-button-quiet" id="cancel-product" type="button">Annuler</button>
+            </div>
+
+            <div class="product-fields">
+              <div class="admin-field">
+                <label for="product-name">Nom du produit</label>
+                <input id="product-name" name="name" type="text" maxlength="140" required>
+              </div>
+              <div class="admin-field">
+                <label for="product-category">Catégorie</label>
+                <select id="product-category" name="category" required>
+                  <option value="accessoires">Accessoires</option>
+                  <option value="appareils">Appareils</option>
+                  <option value="vetements">Vêtements</option>
+                </select>
+              </div>
+              <div class="admin-field">
+                <label for="product-price">Prix (GNF)</label>
+                <input id="product-price" name="price_gnf" type="number" min="0" step="1" inputmode="numeric" required>
+              </div>
+              <div class="admin-field">
+                <label for="product-image">Photo (URL ou fichier du site)</label>
+                <input id="product-image" name="image_url" type="text" placeholder="ex. acc1.jpg" maxlength="500" required>
+              </div>
+              <div class="admin-field admin-field-wide">
+                <label for="product-description">Description</label>
+                <textarea id="product-description" name="description" rows="3" maxlength="1200"></textarea>
+              </div>
+              <label class="admin-switch">
+                <input id="product-active" name="is_active" type="checkbox" checked>
+                <span>Afficher sur la boutique</span>
+              </label>
+            </div>
+
+            <div class="product-form-actions">
+              <button class="admin-button admin-button-primary" type="submit">Enregistrer le produit</button>
+            </div>
+          </form>
+
+          <div class="product-list-tools">
+            <label class="visually-hidden" for="product-search">Rechercher un produit</label>
+            <input id="product-search" type="search" placeholder="Rechercher dans le catalogue…" autocomplete="off">
+            <p class="panel-status" id="product-status" role="status" aria-live="polite">Chargement des produits…</p>
+          </div>
+          <div class="admin-product-list" id="product-list"></div>
+        </section>
+
+        <section class="admin-panel" id="clients">
+          <div class="admin-panel-heading">
+            <div>
+              <p class="admin-kicker">Comptes clients</p>
+              <h2>Clients</h2>
+            </div>
+          </div>
+          <p class="panel-status" id="customer-status" role="status" aria-live="polite">Chargement des clients…</p>
+          <div class="admin-customer-list" id="customer-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="admin.js"></script>
+</body>
+</html>
