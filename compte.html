@@ -46,8 +46,32 @@
           <p class="auth-status-text">Vérification de votre session…</p>
         </div>
         <div class="account-panel" id="account-panel" hidden>
-          <h3>Adresse du compte</h3>
-          <p class="account-email" id="account-email"></p>
+          <section class="account-identity" aria-label="Compte de connexion">
+            <h3>Adresse e-mail</h3>
+            <p class="account-email" id="account-email"></p>
+          </section>
+
+          <form class="login-form profile-form" id="profile-form" method="post" autocomplete="on">
+            <div class="profile-form-heading">
+              <h3>Informations client</h3>
+              <p>Ces informations restent associées à votre compte.</p>
+            </div>
+
+            <label for="profile-full-name">Nom complet</label>
+            <input id="profile-full-name" name="full_name" type="text" autocomplete="name" maxlength="100" required>
+
+            <label for="profile-phone">Téléphone</label>
+            <input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+
+            <label for="profile-address">Adresse</label>
+            <input id="profile-address" name="delivery_address" type="text" autocomplete="street-address" maxlength="200">
+
+            <label for="profile-city">Ville</label>
+            <input id="profile-city" name="city" type="text" autocomplete="address-level2" maxlength="100">
+
+            <button class="submit-button" type="submit">Enregistrer mes informations</button>
+          </form>
+
           <button class="submit-button" id="sign-out" type="button">Se déconnecter</button>
         </div>
       </div>
