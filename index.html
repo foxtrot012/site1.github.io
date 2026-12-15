@@ -26,7 +26,7 @@
         <a class="nav-link" href="#accueil">Accueil</a>
         <a class="nav-link" href="#categories">Catégories</a>
         <a class="nav-link" href="#contact">Contact</a>
-        <a class="nav-account" href="login.html">Se connecter</a>
+        <a class="nav-account" href="login.html" data-auth-link data-login-href="login.html" data-account-href="compte.html" data-signed-out-label="Se connecter" data-signed-in-label="Mon compte">Se connecter</a>
       </nav>
     </div>
   </header>
@@ -127,11 +127,13 @@
       <p>© <span id="current-year">2026</span> Kam’s Shop · Conakry, Guinée</p>
       <div class="footer-links">
         <a href="mailto:moussakamissoko078@gmail.com">Contact</a>
-        <a href="login.html">Mon compte</a>
+        <a href="login.html" data-auth-link data-login-href="login.html" data-account-href="compte.html" data-signed-out-label="Mon compte" data-signed-in-label="Mon compte">Mon compte</a>
       </div>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="script.js"></script>
 </body>
 </html>
