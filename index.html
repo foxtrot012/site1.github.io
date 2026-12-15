@@ -25,6 +25,7 @@
       <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
         <a class="nav-link" href="#accueil">Accueil</a>
         <a class="nav-link" href="#categories">Catégories</a>
+        <a class="nav-link" href="#catalogue">Boutique</a>
         <a class="nav-link" href="#contact">Contact</a>
         <a class="nav-account" href="login.html" data-auth-link data-login-href="login.html" data-account-href="compte.html" data-signed-out-label="Se connecter" data-signed-in-label="Mon compte">Se connecter</a>
       </nav>
@@ -82,6 +83,7 @@
           <div class="category-card-copy">
             <h3>Accessoires</h3>
             <p>Découvrez les accessoires proposés par Kam’s Shop.</p>
+            <a class="category-explore" href="#catalogue" data-catalog-category="accessoires">Voir les accessoires <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
@@ -92,6 +94,7 @@
           <div class="category-card-copy">
             <h3>Appareils</h3>
             <p>Parcourez notre sélection d’appareils.</p>
+            <a class="category-explore" href="#catalogue" data-catalog-category="appareils">Voir les appareils <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
@@ -102,9 +105,34 @@
           <div class="category-card-copy">
             <h3>Vêtements</h3>
             <p>Explorez les vêtements disponibles chez Kam’s Shop.</p>
+            <a class="category-explore" href="#catalogue" data-catalog-category="vetements">Voir les vêtements <span aria-hidden="true">→</span></a>
           </div>
         </article>
       </div>
+    </section>
+
+    <section class="section catalog-section" id="catalogue" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">La sélection Kam’s Shop</p>
+          <h2 id="catalog-title">Notre catalogue</h2>
+        </div>
+        <p>Recherchez un article et filtrez les produits par catégorie.</p>
+      </div>
+
+      <div class="catalog-toolbar">
+        <label class="visually-hidden" for="product-search">Rechercher un article</label>
+        <input id="product-search" type="search" placeholder="Rechercher un produit…" autocomplete="off" aria-describedby="catalog-status">
+        <div class="catalog-filters" role="group" aria-label="Filtrer les articles par catégorie">
+          <button class="catalog-filter is-active" type="button" data-catalog-filter="all" aria-pressed="true">Tout</button>
+          <button class="catalog-filter" type="button" data-catalog-filter="accessoires" aria-pressed="false">Accessoires</button>
+          <button class="catalog-filter" type="button" data-catalog-filter="appareils" aria-pressed="false">Appareils</button>
+          <button class="catalog-filter" type="button" data-catalog-filter="vetements" aria-pressed="false">Vêtements</button>
+        </div>
+      </div>
+
+      <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Chargement du catalogue…</p>
+      <div class="product-grid" id="product-grid"></div>
     </section>
 
     <section class="contact-section" id="contact" aria-labelledby="contact-title">
@@ -135,5 +163,6 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="supabase-client.js"></script>
   <script defer src="script.js"></script>
+  <script defer src="catalog.js"></script>
 </body>
 </html>
