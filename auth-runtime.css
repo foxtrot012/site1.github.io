@@ -105,6 +105,10 @@
   font-weight: 700;
 }
 
+.admin-entry[hidden] {
+  display: none !important;
+}
+
 .admin-entry:hover {
   border-color: var(--deep);
   background: #eef4f1;
