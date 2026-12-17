@@ -47,6 +47,10 @@
           <span>Profils clients</span>
           <strong id="stat-customers">—</strong>
         </article>
+        <article class="stat-card">
+          <span>Commandes à traiter</span>
+          <strong id="stat-orders">—</strong>
+        </article>
       </section>
 
       <div class="admin-panels">
@@ -121,6 +125,18 @@
           <div class="admin-customer-list" id="customer-list"></div>
         </section>
       </div>
+
+      <section class="admin-panel admin-orders-panel" id="orders">
+        <div class="admin-panel-heading">
+          <div>
+            <p class="admin-kicker">Ventes</p>
+            <h2>Commandes</h2>
+          </div>
+          <button class="admin-button admin-button-quiet" id="refresh-orders" type="button">Actualiser</button>
+        </div>
+        <p class="panel-status" id="order-list-status" role="status" aria-live="polite">Chargement des commandes…</p>
+        <div class="admin-order-list" id="order-list"></div>
+      </section>
     </div>
   </main>
 
