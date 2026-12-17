@@ -12,14 +12,32 @@
   const productsCount = document.querySelector("#stat-products");
   const activeProductsCount = document.querySelector("#stat-active-products");
   const customersCount = document.querySelector("#stat-customers");
+  const ordersCount = document.querySelector("#stat-orders");
+  const orderList = document.querySelector("#order-list");
+  const orderListStatus = document.querySelector("#order-list-status");
 
   let products = [];
   let profiles = [];
+  let orders = [];
 
   const categoryNames = {
     accessoires: "Accessoires",
     appareils: "Appareils",
     vetements: "Vêtements"
+  };
+
+  const orderStatuses = {
+    new: "Nouvelle",
+    confirmed: "Confirmée",
+    preparing: "En préparation",
+    shipped: "Expédiée",
+    delivered: "Livrée",
+    cancelled: "Annulée"
+  };
+
+  const paymentMethods = {
+    cash_on_delivery: "Paiement à la livraison",
+    orange_money: "Orange Money après confirmation"
   };
 
   function pageUrl(file) {
@@ -191,6 +209,119 @@
     renderCustomers();
   }
 
+  async function updateOrderStatus(order, nextStatus, select) {
+    if (!orderStatuses[nextStatus]) return;
+    select.disabled = true;
+    const { error } = await supabase
+      .from("orders")
+      .update({ status: nextStatus })
+      .eq("id", order.id);
+
+    if (error) {
+      showStatus("Impossible de modifier le statut de cette commande.", "error");
+      select.value = order.status;
+      select.disabled = false;
+      return;
+    }
+
+    showStatus("Statut de commande mis à jour.", "success");
+    await loadOrders();
+  }
+
+  function renderOrders() {
+    if (!orders.length) {
+      emptyMessage(orderList, "Aucune commande enregistrée pour le moment.");
+      return;
+    }
+
+    const cards = orders.map((order) => {
+      const card = document.createElement("article");
+      card.className = "admin-order";
+
+      const heading = document.createElement("div");
+      heading.className = "admin-order-heading";
+
+      const identity = document.createElement("div");
+      const title = document.createElement("h3");
+      const shortId = String(order.id || "").slice(0, 8).toUpperCase();
+      title.textContent = "Commande " + shortId;
+      const date = document.createElement("p");
+      date.className = "admin-order-date";
+      date.textContent = new Date(order.created_at).toLocaleString("fr-GN", { dateStyle: "medium", timeStyle: "short" });
+      identity.append(title, date);
+
+      const statusSelect = document.createElement("select");
+      statusSelect.className = "admin-order-status";
+      statusSelect.setAttribute("aria-label", "Statut de la commande " + shortId);
+      Object.entries(orderStatuses).forEach(([value, label]) => {
+        const option = document.createElement("option");
+        option.value = value;
+        option.textContent = label;
+        statusSelect.append(option);
+      });
+      statusSelect.value = order.status;
+      statusSelect.addEventListener("change", () => updateOrderStatus(order, statusSelect.value, statusSelect));
+      heading.append(identity, statusSelect);
+      card.append(heading);
+
+      const customer = document.createElement("p");
+      customer.className = "admin-order-customer";
+      customer.textContent = (order.customer_name || "Nom non renseigné") + " · " + (order.phone || "Téléphone non renseigné");
+      card.append(customer);
+
+      const address = document.createElement("p");
+      address.className = "admin-order-customer";
+      address.textContent = [order.delivery_address, order.city].filter(Boolean).join(", ") || "Adresse non renseignée";
+      card.append(address);
+
+      const items = document.createElement("ul");
+      items.className = "admin-order-items";
+      (Array.isArray(order.items) ? order.items : []).forEach((item) => {
+        const line = document.createElement("li");
+        line.textContent = String(item.quantity) + " × " + String(item.name) + " · " + formatPrice(item.price_gnf);
+        items.append(line);
+      });
+      card.append(items);
+
+      const payment = document.createElement("p");
+      payment.className = "admin-order-payment";
+      payment.textContent = "Paiement : " + (paymentMethods[order.payment_method] || "À confirmer");
+      card.append(payment);
+
+      const total = document.createElement("p");
+      total.className = "admin-order-total";
+      total.textContent = "Total : " + formatPrice(order.total_gnf);
+      card.append(total);
+
+      return card;
+    });
+
+    orderList.replaceChildren(...cards);
+  }
+
+  async function loadOrders() {
+    orderListStatus.textContent = "Chargement des commandes…";
+    const { data, error } = await supabase
+      .from("orders")
+      .select("id, customer_name, phone, delivery_address, city, items, total_gnf, payment_method, status, created_at")
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      orderListStatus.textContent = "Impossible de charger les commandes. Vérifiez la migration des commandes dans Supabase.";
+      orders = [];
+      ordersCount.textContent = "—";
+      emptyMessage(orderList, "Les commandes ne sont pas encore disponibles.");
+      console.error("Admin order query failed.", error);
+      return;
+    }
+
+    orders = Array.isArray(data) ? data : [];
+    ordersCount.textContent = String(orders.filter((order) => !["delivered", "cancelled"].includes(order.status)).length);
+    orderListStatus.textContent = orders.length === 1 ? "1 commande" : orders.length + " commandes récentes";
+    renderOrders();
+  }
+
   function openProductForm(product) {
     productForm.hidden = false;
     document.querySelector("#product-form-title").textContent = product ? "Modifier un produit" : "Nouveau produit";
@@ -281,6 +412,7 @@
   document.querySelector("#new-product").addEventListener("click", () => openProductForm(null));
   document.querySelector("#cancel-product").addEventListener("click", resetProductForm);
   searchInput.addEventListener("input", renderProducts);
+  document.querySelector("#refresh-orders").addEventListener("click", loadOrders);
 
   document.querySelector("#admin-sign-out").addEventListener("click", async (event) => {
     const button = event.currentTarget;
@@ -326,7 +458,7 @@
       document.querySelector("#admin-email").textContent = userData.user.email || "";
       status.hidden = true;
       workspace.hidden = false;
-      await Promise.all([loadProducts(), loadProfiles()]);
+      await Promise.all([loadProducts(), loadProfiles(), loadOrders()]);
     } catch {
       showStatus("Impossible de charger le panneau admin. Réessayez.", "error");
     }
