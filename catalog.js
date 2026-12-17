@@ -89,6 +89,26 @@
     price.textContent = formatPrice(product.price_gnf);
     copy.append(price);
 
+    const actions = document.createElement("div");
+    actions.className = "product-card-actions";
+
+    const addButton = document.createElement("button");
+    addButton.className = "button button-primary product-cart-add";
+    addButton.type = "button";
+    addButton.textContent = "Ajouter au panier";
+    addButton.addEventListener("click", () => {
+      window.dispatchEvent(new CustomEvent("kams-shop:add-to-cart", {
+        detail: {
+          id: String(product.id),
+          name: product.name || "Article",
+          price_gnf: String(product.price_gnf),
+          image_url: product.image_url || ""
+        }
+      }));
+    });
+
+    actions.append(addButton);
+    copy.append(actions);
     card.append(copy);
     return card;
   };
@@ -156,6 +176,8 @@
       }
 
       products = Array.isArray(data) ? data : [];
+      window.shopCatalogProducts = products;
+      window.dispatchEvent(new CustomEvent("kams-shop:catalog-loaded", { detail: products }));
       render();
     } catch (error) {
       console.error("Impossible de charger le catalogue.", error);
