@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Retrouvez votre panier et préparez votre commande Kam’s Shop.">
+  <title>Mon panier | Kam’s Shop</title>
+  <link rel="icon" type="image/x-icon" href="Icon.ico">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="panier.css">
+</head>
+<body class="cart-page">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Kam’s Shop, accueil">
+        <img class="brand-mark" src="Icon.ico" alt="">
+        <span class="brand-name">Kam’s Shop<small>La boutique en ligne</small></span>
+      </a>
+      <button class="toggle_btn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
+        <a class="nav-link" href="index.html#accueil">Accueil</a>
+        <a class="nav-link" href="index.html#catalogue">Boutique</a>
+        <a class="nav-link cart-nav-link" href="panier.html" aria-current="page">Panier <span id="cart-count" aria-label="articles dans le panier">0</span></a>
+        <a class="nav-account" href="login.html" data-auth-link data-login-href="login.html" data-account-href="compte.html" data-signed-out-label="Se connecter" data-signed-in-label="Mon compte">Se connecter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="cart-page-main">
+    <section class="cart-page-intro">
+      <div>
+        <p class="eyebrow">Votre sélection</p>
+        <h1>Mon panier</h1>
+        <p>Vérifiez les articles et les quantités avant d’envoyer votre demande de commande.</p>
+      </div>
+      <a class="button button-secondary" href="index.html#catalogue">Continuer mes achats <span aria-hidden="true">→</span></a>
+    </section>
+
+    <section class="cart-layout" aria-label="Articles et commande">
+      <div class="cart-items-column">
+        <div class="cart-list-heading">
+          <div>
+            <p class="cart-section-kicker">Récapitulatif</p>
+            <h2>Vos articles</h2>
+          </div>
+          <a class="cart-account-link" href="compte.html">Mes commandes <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="cart-items" id="cart-items"></div>
+        <div class="cart-empty-card" id="cart-empty">
+          <span class="cart-empty-icon" aria-hidden="true">▢</span>
+          <h3>Votre panier est vide</h3>
+          <p>Parcourez la boutique et ajoutez les articles qui vous intéressent.</p>
+          <a class="button button-primary" href="index.html#catalogue">Découvrir les articles</a>
+        </div>
+        <p class="cart-status" id="cart-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <aside class="cart-checkout-card" aria-labelledby="checkout-title">
+        <div class="cart-checkout-heading">
+          <p class="cart-section-kicker">Dernière étape</p>
+          <h2 id="checkout-title">Votre commande</h2>
+        </div>
+        <div class="cart-total-row">
+          <span>Total estimé</span>
+          <strong id="cart-total">0 GNF</strong>
+        </div>
+        <p class="cart-checkout-note">Le prix final est vérifié dans le catalogue au moment de l’envoi.</p>
+        <div class="cart-guest-prompt" id="cart-guest-prompt" hidden>
+          <p>Connectez-vous pour envoyer votre commande et retrouver son suivi dans votre espace client.</p>
+          <a class="button button-primary" href="login.html?next=panier.html">Se connecter</a>
+          <a class="cart-create-account" href="login_creer.html">Créer un compte</a>
+        </div>
+        <form class="checkout-form" id="checkout-form" hidden>
+          <div class="checkout-form-heading">
+            <h3>Informations de livraison</h3>
+            <p>Vos coordonnées seront enregistrées avec cette commande.</p>
+          </div>
+          <label for="checkout-name">Nom complet</label>
+          <input id="checkout-name" name="customer_name" type="text" autocomplete="name" maxlength="100" required>
+          <label for="checkout-phone">Téléphone</label>
+          <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required>
+          <label for="checkout-address">Adresse de livraison</label>
+          <input id="checkout-address" name="delivery_address" type="text" autocomplete="street-address" maxlength="200" required>
+          <label for="checkout-city">Ville</label>
+          <input id="checkout-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required>
+          <label for="checkout-payment">Mode de paiement souhaité</label>
+          <select id="checkout-payment" name="payment_method" required>
+            <option value="cash_on_delivery">Paiement à la livraison</option>
+            <option value="orange_money">Orange Money après confirmation par la boutique</option>
+          </select>
+          <p class="checkout-note">Aucun paiement n’est prélevé sur le site. La boutique vous contactera pour confirmer la commande.</p>
+          <button class="button button-primary checkout-submit" id="place-order" type="submit">Envoyer la commande</button>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="cart-page-footer">
+    <a href="index.html">Kam’s Shop</a>
+    <span>Une question ? <a href="mailto:moussakamissoko078@gmail.com">Contactez-nous</a></span>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="cart.js"></script>
+</body>
+</html>

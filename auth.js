@@ -9,7 +9,7 @@
 
   function postLoginUrl() {
     const requestedPage = new URLSearchParams(window.location.search).get("next");
-    return requestedPage === "admin.html" ? pageUrl("admin.html") : pageUrl("compte.html");
+    return ["admin.html", "panier.html"].includes(requestedPage) ? pageUrl(requestedPage) : pageUrl("compte.html");
   }
 
   function showStatus(message, state) {
@@ -233,8 +233,140 @@
   if (page === "account") {
     const panel = document.getElementById("account-panel");
     const emailNode = document.getElementById("account-email");
+    const nameNode = document.getElementById("account-name");
     const profileForm = document.getElementById("profile-form");
     const signOut = document.getElementById("sign-out");
+    const ordersList = document.getElementById("account-order-list");
+    const ordersStatus = document.getElementById("orders-status");
+    const orderCountNode = document.getElementById("account-order-count");
+    const activeCountNode = document.getElementById("account-active-count");
+    const orderStatuses = {
+      new: "Nouvelle",
+      confirmed: "Confirmée",
+      preparing: "En préparation",
+      shipped: "Expédiée",
+      delivered: "Livrée",
+      cancelled: "Annulée"
+    };
+    const paymentMethods = {
+      cash_on_delivery: "Paiement à la livraison",
+      orange_money: "Orange Money après confirmation"
+    };
+
+    function formatOrderPrice(value) {
+      try {
+        return BigInt(String(value || "0")).toLocaleString("fr-GN") + " GNF";
+      } catch {
+        return "Prix à confirmer";
+      }
+    }
+
+    function formatOrderDate(value) {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime())
+        ? "Date indisponible"
+        : date.toLocaleString("fr-GN", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function renderOrders(orders) {
+      if (!ordersList) return;
+      const pending = orders.filter((order) => !["delivered", "cancelled"].includes(order.status)).length;
+      if (orderCountNode) orderCountNode.textContent = String(orders.length);
+      if (activeCountNode) activeCountNode.textContent = String(pending);
+      ordersList.replaceChildren();
+
+      if (!orders.length) {
+        const empty = document.createElement("div");
+        empty.className = "account-orders-empty";
+        const title = document.createElement("strong");
+        title.textContent = "Aucune commande pour le moment";
+        const message = document.createElement("p");
+        message.textContent = "Vos prochaines commandes et leur avancement apparaîtront ici.";
+        const link = document.createElement("a");
+        link.href = pageUrl("index.html") + "#catalogue";
+        link.textContent = "Découvrir la boutique";
+        empty.append(title, message, link);
+        ordersList.append(empty);
+        return;
+      }
+
+      orders.forEach((order) => {
+        const card = document.createElement("article");
+        card.className = "account-order-card";
+        const heading = document.createElement("div");
+        heading.className = "account-order-heading";
+        const identity = document.createElement("div");
+        const title = document.createElement("h3");
+        const shortId = String(order.id || "").slice(0, 8).toUpperCase();
+        title.textContent = "Commande " + shortId;
+        const date = document.createElement("p");
+        date.className = "account-order-date";
+        date.textContent = formatOrderDate(order.created_at);
+        identity.append(title, date);
+
+        const status = document.createElement("span");
+        status.className = "account-order-status";
+        status.dataset.status = order.status || "new";
+        status.textContent = orderStatuses[order.status] || "En cours";
+        heading.append(identity, status);
+        card.append(heading);
+
+        const items = document.createElement("ul");
+        items.className = "account-order-items";
+        (Array.isArray(order.items) ? order.items : []).forEach((item) => {
+          const row = document.createElement("li");
+          const label = document.createElement("span");
+          label.textContent = String(item.quantity || 1) + " × " + String(item.name || "Article");
+          const lineTotal = document.createElement("span");
+          try {
+            lineTotal.textContent = formatOrderPrice(BigInt(String(item.price_gnf || "0")) * BigInt(String(item.quantity || 1)));
+          } catch {
+            lineTotal.textContent = "Prix à confirmer";
+          }
+          row.append(label, lineTotal);
+          items.append(row);
+        });
+        card.append(items);
+
+        const meta = document.createElement("div");
+        meta.className = "account-order-meta";
+        const payment = document.createElement("span");
+        payment.textContent = "Paiement : " + (paymentMethods[order.payment_method] || "À confirmer");
+        const delivery = document.createElement("span");
+        delivery.textContent = [order.delivery_address, order.city].filter(Boolean).join(", ");
+        meta.append(payment, delivery);
+        card.append(meta);
+
+        const total = document.createElement("p");
+        total.className = "account-order-total";
+        total.textContent = "Total : " + formatOrderPrice(order.total_gnf);
+        card.append(total);
+        ordersList.append(card);
+      });
+    }
+
+    async function loadOrders() {
+      if (!ordersList || !ordersStatus) return;
+      ordersStatus.textContent = "Chargement de vos commandes…";
+      try {
+        const { data, error } = await supabase
+          .from("orders")
+          .select("id, items, total_gnf, payment_method, status, delivery_address, city, created_at")
+          .order("created_at", { ascending: false })
+          .limit(30);
+        if (error) {
+          ordersStatus.textContent = "Vos commandes ne peuvent pas être chargées pour le moment.";
+          if (orderCountNode) orderCountNode.textContent = "—";
+          if (activeCountNode) activeCountNode.textContent = "—";
+          return;
+        }
+        const orders = Array.isArray(data) ? data : [];
+        ordersStatus.textContent = orders.length === 1 ? "1 commande dans votre espace." : orders.length + " commandes dans votre espace.";
+        renderOrders(orders);
+      } catch {
+        ordersStatus.textContent = "Le service est momentanément indisponible. Réessayez dans quelques instants.";
+      }
+    }
 
     supabase.auth.getUser().then(async ({ data, error }) => {
       if (error || !data.user) {
@@ -243,6 +375,10 @@
       }
 
       emailNode.textContent = data.user.email || "";
+      if (nameNode) {
+        const metadataName = data.user.user_metadata && data.user.user_metadata.full_name;
+        nameNode.textContent = metadataName || (data.user.email ? data.user.email.split("@")[0] : "et bienvenue");
+      }
       panel.hidden = false;
 
       const { data: profile, error: profileError } = await supabase
@@ -252,26 +388,25 @@
         .maybeSingle();
 
       if (profileError) {
-        showStatus("Le profil n’a pas pu être chargé. Vérifiez sa configuration dans Supabase.", "error");
-        return;
-      }
-
-      if (profileForm && profile) {
+        showStatus("Le profil n’a pas pu être chargé. Vous pouvez réessayer plus tard.", "error");
+      } else if (profileForm && profile) {
         profileForm.elements["full_name"].value = profile.full_name || "";
         profileForm.elements.phone.value = profile.phone || "";
         profileForm.elements["delivery_address"].value = profile.delivery_address || "";
         profileForm.elements.city.value = profile.city || "";
+        if (nameNode && profile.full_name) nameNode.textContent = profile.full_name;
       }
 
+      await loadOrders();
       const adminLink = document.getElementById("admin-link");
       if (adminLink) {
         const { data: isSiteAdmin, error: adminError } = await supabase.rpc("is_site_admin");
         if (!adminError && isSiteAdmin) adminLink.hidden = false;
       }
 
-      if (statusBox) statusBox.hidden = true;
+      if (!profileError && statusBox) statusBox.hidden = true;
     }).catch(() => {
-      showStatus("Impossible de charger votre profil. Rechargez la page.", "error");
+      showStatus("Impossible de charger votre espace client. Rechargez la page.", "error");
     });
 
     if (profileForm) {
@@ -302,6 +437,7 @@
             return;
           }
 
+          if (nameNode) nameNode.textContent = profileForm.elements["full_name"].value.trim();
           showStatus("Vos informations ont été enregistrées.", "success");
         } catch {
           showStatus("Le service est momentanément indisponible. Réessayez.", "error");
