@@ -26,7 +26,7 @@
         <a class="nav-link" href="#accueil">Accueil</a>
         <a class="nav-link" href="#categories">Catégories</a>
         <a class="nav-link" href="#catalogue">Boutique</a>
-        <a class="nav-link cart-nav-link" href="#panier">Panier <span id="cart-count" aria-label="articles dans le panier">0</span></a>
+        <a class="nav-link cart-nav-link" href="panier.html">Panier <span id="cart-count" aria-label="articles dans le panier">0</span></a>
         <a class="nav-link" href="#contact">Contact</a>
         <a class="nav-account" href="login.html" data-auth-link data-login-href="login.html" data-account-href="compte.html" data-signed-out-label="Se connecter" data-signed-in-label="Mon compte">Se connecter</a>
       </nav>
@@ -134,59 +134,6 @@
 
       <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Chargement du catalogue…</p>
       <div class="product-grid" id="product-grid"></div>
-    </section>
-
-    <section class="section cart-section" id="panier" aria-labelledby="cart-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">Votre sélection</p>
-          <h2 id="cart-title">Votre panier</h2>
-        </div>
-        <p>Vérifiez vos articles et envoyez votre demande de commande à Kam’s Shop.</p>
-      </div>
-
-      <div class="cart-layout">
-        <div class="cart-items-column">
-          <div class="cart-items" id="cart-items"></div>
-          <p class="cart-empty" id="cart-empty">Votre panier est vide. Ajoutez des articles depuis le catalogue.</p>
-          <p class="cart-status" id="cart-status" role="status" aria-live="polite"></p>
-        </div>
-
-        <aside class="cart-checkout-card" aria-label="Récapitulatif et commande">
-          <p class="cart-total-label">Total estimé</p>
-          <p class="cart-total" id="cart-total">0 GNF</p>
-          <p class="cart-checkout-note">Le prix est vérifié dans le catalogue au moment de l’envoi.</p>
-
-          <div class="cart-guest-prompt" id="cart-guest-prompt" hidden>
-            <p>Connectez-vous ou créez un compte pour envoyer votre commande.</p>
-            <a class="button button-primary" href="login.html">Se connecter</a>
-            <a class="button button-secondary" href="login_creer.html">Créer un compte</a>
-          </div>
-
-          <form class="checkout-form" id="checkout-form" hidden>
-            <label for="checkout-name">Nom complet</label>
-            <input id="checkout-name" name="customer_name" type="text" autocomplete="name" maxlength="100" required>
-
-            <label for="checkout-phone">Téléphone</label>
-            <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required>
-
-            <label for="checkout-address">Adresse de livraison</label>
-            <input id="checkout-address" name="delivery_address" type="text" autocomplete="street-address" maxlength="200" required>
-
-            <label for="checkout-city">Ville</label>
-            <input id="checkout-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required>
-
-            <label for="checkout-payment">Mode de paiement souhaité</label>
-            <select id="checkout-payment" name="payment_method" required>
-              <option value="cash_on_delivery">Paiement à la livraison</option>
-              <option value="orange_money">Orange Money après confirmation par la boutique</option>
-            </select>
-            <p class="checkout-note">Aucun paiement n’est prélevé sur ce site. La boutique vous contactera pour confirmer la commande.</p>
-
-            <button class="button button-primary checkout-submit" id="place-order" type="submit">Envoyer la commande</button>
-          </form>
-        </aside>
-      </div>
     </section>
 
     <section class="contact-section" id="contact" aria-labelledby="contact-title">
