@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explorez les vêtements disponibles chez Kam’s Shop et trouvez les articles qui vous intéressent.">
+  <title>Vêtements | Kam’s Shop</title>
+  <link rel="icon" type="image/x-icon" href="Icon.ico">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="categories.css">
+</head>
+<body class="category-page">
+  <a class="skip-link" href="#main">Aller au contenu</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="Kam’s Shop, accueil">
+        <img class="brand-mark" src="Icon.ico" alt="">
+        <span class="brand-name">Kam’s Shop<small>La boutique en ligne</small></span>
+      </a>
+      <button class="toggle_btn" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
+        <a class="nav-link" href="index.html#accueil">Accueil</a>
+        <details class="nav-category-menu" open>
+          <summary class="nav-link" aria-current="page">Catégories</summary>
+          <div class="nav-category-dropdown">
+            <a href="index.html#categories">Toutes les catégories</a>
+            <a href="accessoires.html">Accessoires</a>
+            <a href="appareils.html">Appareils</a>
+            <a href="vetements.html">Vêtements</a>
+          </div>
+        </details>
+        <a class="nav-link" href="index.html#catalogue">Boutique</a>
+        <a class="nav-link cart-nav-link" href="panier.html">Panier <span id="cart-count" aria-label="articles dans le panier">0</span></a>
+        <a class="nav-link" href="index.html#contact">Contact</a>
+        <a class="nav-account" href="login.html" data-auth-link data-login-href="login.html" data-account-href="compte.html" data-signed-out-label="Se connecter" data-signed-in-label="Mon compte">Se connecter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="category-page-hero" aria-labelledby="category-title">
+      <div class="category-page-hero-inner">
+        <div class="category-page-hero-copy">
+          <p class="eyebrow">Univers Kam’s Shop</p>
+          <h1 id="category-title">Vêtements</h1>
+          <p>Explorez les vêtements disponibles chez Kam’s Shop et trouvez les articles qui vous intéressent.</p>
+          <div class="category-page-actions">
+            <a class="button button-primary" href="#catalogue">Découvrir les vêtements</a>
+            <a class="button button-secondary" href="index.html#categories">Toutes les catégories</a>
+          </div>
+        </div>
+        <div class="category-page-hero-image">
+          <img src="vt1.jpg" alt="Sélection de vêtements Kam’s Shop">
+        </div>
+      </div>
+    </section>
+
+    <section class="section category-page-catalogue" id="catalogue" aria-labelledby="catalogue-title">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">La sélection Kam’s Shop</p>
+          <h2 id="catalogue-title">Articles de vêtements</h2>
+        </div>
+        <p>Explorez les vêtements disponibles chez Kam’s Shop et trouvez les articles qui vous intéressent.</p>
+      </div>
+      <div class="catalog-toolbar">
+        <label class="visually-hidden" for="product-search">Rechercher dans la catégorie vêtements</label>
+        <input id="product-search" type="search" placeholder="Rechercher un article…" autocomplete="off" aria-describedby="catalog-status">
+      </div>
+      <p class="catalog-status" id="catalog-status" role="status" aria-live="polite">Chargement des articles…</p>
+      <div class="product-grid" id="product-grid" data-category="vetements"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer category-page-footer">
+    <div class="footer-inner">
+      <p>© <span id="current-year">2026</span> Kam’s Shop · Conakry, Guinée</p>
+      <div class="footer-links">
+        <a href="index.html#categories">Catégories</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="login.html" data-auth-link data-login-href="login.html" data-account-href="compte.html" data-signed-out-label="Mon compte" data-signed-in-label="Mon compte">Mon compte</a>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script defer src="supabase-client.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="cart.js"></script>
+</body>
+</html>
