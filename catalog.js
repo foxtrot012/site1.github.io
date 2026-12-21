@@ -14,7 +14,7 @@
   };
 
   let products = [];
-  let activeCategory = "all";
+  let activeCategory = categoryNames[grid.dataset.category] ? grid.dataset.category : "all";
   let query = "";
 
   const normalize = (value) =>
