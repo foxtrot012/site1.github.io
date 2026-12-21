@@ -240,9 +240,72 @@
     render();
   });
 
+  function validateCheckoutDetails() {
+    const fields = [
+      { name: "customer_name", label: "Le nom complet", min: 2, max: 100 },
+      { name: "phone", label: "Le téléphone", min: 6, max: 40, pattern: /^[0-9()+ .-]+$/ },
+      { name: "delivery_address", label: "L’adresse de livraison", min: 5, max: 200 },
+      { name: "city", label: "La ville", min: 2, max: 100 }
+    ];
+
+    for (const field of fields) {
+      const input = checkoutForm.elements[field.name];
+      const value = String(input.value || "").trim();
+      let message = "";
+
+      if (!value) {
+        message = field.label + " est obligatoire.";
+      } else if (value.length < field.min) {
+        message = field.label + " doit contenir au moins " + field.min + " caractères.";
+      } else if (value.length > field.max) {
+        message = field.label + " ne peut pas dépasser " + field.max + " caractères.";
+      } else if (field.pattern && !field.pattern.test(value)) {
+        message = "Le téléphone doit contenir 6 à 40 caractères : chiffres, espaces, +, parenthèses, points ou tirets.";
+      }
+
+      if (message) {
+        if (statusNode) statusNode.textContent = message;
+        input.focus();
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  function orderErrorMessage(error) {
+    const message = String(error && error.message || "").toLowerCase();
+    if (message.includes("invalid delivery details")) {
+      return "Vérifiez les coordonnées : nom (2 à 100 caractères), téléphone (6 à 40 caractères : chiffres, espaces, +, parenthèses, points ou tirets), adresse (5 à 200 caractères) et ville (2 à 100 caractères).";
+    }
+    if (message.includes("authentication required")) {
+      return "Votre session a expiré. Reconnectez-vous puis envoyez à nouveau la commande.";
+    }
+    if (message.includes("invalid payment preference")) {
+      return "Choisissez l’un des modes de paiement proposés puis réessayez.";
+    }
+    if (message.includes("invalid item quantity")) {
+      return "La quantité de chaque article doit être comprise entre 1 et 20.";
+    }
+    if (message.includes("invalid order item")) {
+      return "Un article du panier est invalide. Retirez-le puis ajoutez-le de nouveau.";
+    }
+    if (message.includes("invalid order items")) {
+      return "Le panier doit contenir entre 1 et 15 articles. Vérifiez votre sélection puis réessayez.";
+    }
+    if (message.includes("no longer available")) {
+      return "Un article de votre panier n’est plus disponible. Retirez-le puis réessayez.";
+    }
+    if (message.includes("order total is too large")) {
+      return "Le total de la commande dépasse la limite autorisée. Contactez la boutique.";
+    }
+    return "La commande n’a pas pu être envoyée. Réessayez dans quelques instants ou contactez la boutique si le problème continue.";
+  }
+
   if (checkoutForm) checkoutForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!checkoutForm.reportValidity() || !cart.length || !supabase || submitButton.disabled) return;
+    if (!cart.length || !supabase || submitButton.disabled) return;
+    if (!validateCheckoutDetails() || !checkoutForm.reportValidity()) return;
 
     submitButton.disabled = true;
     submitButton.textContent = "Envoi de la commande…";
@@ -259,7 +322,8 @@
       };
       const { data, error } = await supabase.rpc("create_order", payload);
       if (error) {
-        if (statusNode) statusNode.textContent = "La commande n’a pas pu être envoyée. Vérifiez les informations ou réessayez.";
+        if (statusNode) statusNode.textContent = orderErrorMessage(error);
+        console.error("Order creation failed.", error);
         return;
       }
 
