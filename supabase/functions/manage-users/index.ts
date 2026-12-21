@@ -78,7 +78,14 @@ Deno.serve(async (request: Request) => {
   const action = payload.action;
   if (action === "list") {
     try {
-      const users: Array<Record<string, unknown>> = [];
+      const users: Array<{
+        id: string;
+        email?: string;
+        user_metadata?: { full_name?: string };
+        banned_until?: string | null;
+        created_at?: string;
+        last_sign_in_at?: string | null;
+      }> = [];
       for (let page = 1; page <= 50; page += 1) {
         const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: 1000 });
         if (error) throw error;
