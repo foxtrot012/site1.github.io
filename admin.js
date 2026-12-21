@@ -7,6 +7,7 @@
   const productStatus = document.querySelector("#product-status");
   const customerList = document.querySelector("#customer-list");
   const customerStatus = document.querySelector("#customer-status");
+  const customerSearchInput = document.querySelector("#customer-search");
   const searchInput = document.querySelector("#product-search");
   const editingId = document.querySelector("#product-id");
   const productsCount = document.querySelector("#stat-products");
@@ -144,30 +145,153 @@
   }
 
   function renderCustomers() {
-    if (!profiles.length) {
-      emptyMessage(customerList, "Aucun profil client n’est enregistré.");
+    const query = normalize(customerSearchInput.value.trim());
+    const visibleProfiles = profiles.filter((profile) => {
+      const searchable = normalize(
+        (profile.full_name || "") + " " + (profile.email || "") + " " +
+        (profile.phone || "") + " " + (profile.city || "")
+      );
+      return searchable.includes(query);
+    });
+
+    if (!visibleProfiles.length) {
+      emptyMessage(customerList, profiles.length
+        ? "Aucun compte ne correspond à cette recherche."
+        : "Aucun compte client n’est enregistré.");
       return;
     }
 
-    const cards = profiles.map((profile) => {
+    const cards = visibleProfiles.map((profile) => {
       const card = document.createElement("article");
       card.className = "admin-customer";
 
+      const heading = document.createElement("div");
+      heading.className = "admin-customer-heading";
+      const identity = document.createElement("div");
       const title = document.createElement("h3");
-      title.textContent = profile.full_name || "Nom non renseigné";
+      title.textContent = profile.full_name || profile.email || "Nom non renseigné";
+      const email = document.createElement("p");
+      email.className = "admin-customer-email";
+      email.textContent = profile.email || "Adresse e-mail non renseignée";
+      identity.append(title, email);
+
+      const accountStatus = document.createElement("span");
+      accountStatus.className = "admin-user-status " + (profile.is_active ? "is-active" : "is-disabled");
+      accountStatus.textContent = profile.is_active ? "Compte actif" : "Compte désactivé";
+      heading.append(identity, accountStatus);
+      card.append(heading);
 
       const contact = document.createElement("p");
       contact.textContent = profile.phone || "Téléphone non renseigné";
-
       const address = document.createElement("p");
       const location = [profile.delivery_address, profile.city].filter(Boolean).join(", ");
       address.textContent = location || "Adresse non renseignée";
+      const dates = document.createElement("p");
+      dates.className = "admin-customer-date";
+      const created = profile.created_at
+        ? new Date(profile.created_at).toLocaleDateString("fr-GN", { dateStyle: "medium" })
+        : "Date inconnue";
+      const lastSeen = profile.last_sign_in_at
+        ? new Date(profile.last_sign_in_at).toLocaleDateString("fr-GN", { dateStyle: "medium" })
+        : "Jamais connecté";
+      dates.textContent = "Inscription : " + created + " · Dernière connexion : " + lastSeen;
+      card.append(contact, address, dates);
 
-      card.append(title, contact, address);
+      const actions = document.createElement("div");
+      actions.className = "admin-customer-actions";
+      if (profile.is_admin) {
+        const protectedLabel = document.createElement("span");
+        protectedLabel.className = "admin-protected-user";
+        protectedLabel.textContent = "Super administrateur protégé";
+        actions.append(protectedLabel);
+      } else {
+        const toggle = document.createElement("button");
+        toggle.className = "admin-button admin-button-quiet";
+        toggle.type = "button";
+        toggle.textContent = profile.is_active ? "Désactiver" : "Activer";
+        toggle.addEventListener("click", () => manageCustomerAccount(profile, profile.is_active ? "deactivate" : "activate", toggle));
+        const remove = document.createElement("button");
+        remove.className = "admin-button admin-button-danger";
+        remove.type = "button";
+        remove.textContent = "Supprimer";
+        remove.addEventListener("click", () => manageCustomerAccount(profile, "delete", remove));
+        actions.append(toggle, remove);
+      }
+      card.append(actions);
       return card;
     });
 
     customerList.replaceChildren(...cards);
+  }
+
+  async function loadProfiles() {
+    customerStatus.textContent = "Chargement des comptes…";
+    const { data, error } = await supabase.functions.invoke("manage-users", {
+      body: { action: "list" }
+    });
+
+    if (error || !data || !Array.isArray(data.users)) {
+      customerStatus.textContent = "Impossible de charger les comptes. Vérifiez le déploiement de manage-users.";
+      profiles = [];
+      customersCount.textContent = "—";
+      emptyMessage(customerList, "La gestion des comptes est momentanément indisponible.");
+      console.error("Admin user list failed.", error);
+      return;
+    }
+
+    profiles = data.users;
+    customersCount.textContent = String(profiles.filter((profile) => !profile.is_admin).length);
+    const total = profiles.length;
+    customerStatus.textContent = total === 1 ? "1 compte client" : total + " comptes clients";
+    renderCustomers();
+  }
+
+  async function manageCustomerAccount(profile, action, button) {
+    if (action === "deactivate") {
+      const confirmed = window.confirm(
+        "Désactiver le compte de " + (profile.email || profile.full_name || "cet utilisateur") +
+        " ? Il ne pourra plus se connecter ni accéder à ses commandes. Vous pourrez le réactiver plus tard."
+      );
+      if (!confirmed) return;
+    }
+
+    if (action === "delete") {
+      const confirmed = window.confirm(
+        "Supprimer définitivement le compte de " + (profile.email || profile.full_name || "cet utilisateur") +
+        " ? Son profil et toutes ses commandes associées seront également supprimés. Cette action est irréversible."
+      );
+      if (!confirmed) return;
+    }
+
+    const originalLabel = button.textContent;
+    button.disabled = true;
+    button.textContent = action === "delete"
+      ? "Suppression…"
+      : action === "deactivate" ? "Désactivation…" : "Activation…";
+
+    try {
+      const { error } = await supabase.functions.invoke("manage-users", {
+        body: { action, user_id: profile.id }
+      });
+      if (error) {
+        showStatus("Impossible de modifier ce compte. Vérifiez la fonction Supabase manage-users.", "error");
+        console.error("Admin user action failed.", error);
+        return;
+      }
+
+      const messages = {
+        activate: "Compte client réactivé.",
+        deactivate: "Compte client désactivé.",
+        delete: "Compte client supprimé avec ses commandes."
+      };
+      showStatus(messages[action] || "Compte mis à jour.", "success");
+      await loadProfiles();
+    } catch {
+      showStatus("Le service de gestion des comptes est momentanément indisponible.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = originalLabel;
+    }
   }
 
   async function loadProducts() {
@@ -413,6 +537,7 @@
   document.querySelector("#cancel-product").addEventListener("click", resetProductForm);
   searchInput.addEventListener("input", renderProducts);
   document.querySelector("#refresh-orders").addEventListener("click", loadOrders);
+  customerSearchInput.addEventListener("input", renderCustomers);
 
   document.querySelector("#admin-sign-out").addEventListener("click", async (event) => {
     const button = event.currentTarget;
