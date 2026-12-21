@@ -1048,7 +1048,7 @@ a {
   color: #7a3028;
 }
 
-#cart-count{
+#cart-count {
 display: inline-grid;
 min-width: 20px;
 height: 20px;
@@ -1060,7 +1060,8 @@ color: var(--deep);
 background: #eaf2e2;
 font-size: 0.73rem;
 font-weight: 800;
-line-height: 1;}
+line-height: 1;
+}
 
 .cart-empty,
 .cart-status {
