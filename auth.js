@@ -9,7 +9,7 @@
 
   function postLoginUrl() {
     const requestedPage = new URLSearchParams(window.location.search).get("next");
-    return ["admin.html", "panier.html"].includes(requestedPage) ? pageUrl(requestedPage) : pageUrl("compte.html");
+    return ["admin.html", "panier.html"].includes(requestedPage) ? pageUrl(requestedPage) : pageUrl("index.html");
   }
 
   function showStatus(message, state) {
@@ -104,7 +104,7 @@
           email,
           password,
           options: {
-            emailRedirectTo: pageUrl("compte.html"),
+            emailRedirectTo: pageUrl("index.html"),
             data: { full_name: form.elements["full_name"].value.trim() }
           }
         });
@@ -115,11 +115,11 @@
         }
 
         if (data.session) {
-          window.location.assign(pageUrl("compte.html"));
+          window.location.assign(pageUrl("index.html"));
         } else {
           form.reset();
           setFormMessage(
-            "Compte créé. Ouvrez le lien reçu par e-mail : votre adresse sera confirmée et votre espace client s’actualisera automatiquement.",
+            "Compte créé. Ouvrez le lien reçu par e-mail pour confirmer votre adresse ; vous serez ensuite redirigé vers la page d’accueil.",
             "success"
           );
         }
