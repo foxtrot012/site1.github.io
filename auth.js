@@ -396,6 +396,18 @@
     }
 
     async function loadAccount(user) {
+      const { data: isAccountActive, error: activeCheckError } = await supabase.rpc("is_account_active");
+      if (activeCheckError || isAccountActive !== true) {
+        panel.hidden = true;
+        showStatus(
+          activeCheckError
+            ? "Impossible de vérifier l’état du compte. Rechargez la page ou contactez la boutique."
+            : "Ce compte est désactivé. Contactez la boutique si vous pensez qu’il s’agit d’une erreur.",
+          "error"
+        );
+        return;
+      }
+
       emailNode.textContent = user.email || "";
       if (nameNode) {
         const metadataName = user.user_metadata && user.user_metadata.full_name;
