@@ -414,7 +414,7 @@
         .maybeSingle();
 
       if (profileError) {
-        showStatus("Votre compte est confirmé, mais le profil ne peut pas être chargé pour le moment.", "error");
+        showStatus(hasConfirmationCallback ? "Votre adresse est confirmée, mais le profil ne peut pas être chargé pour le moment." : "Le profil ne peut pas être chargé pour le moment.", "error");
       } else if (profileForm && profile) {
         profileForm.elements["full_name"].value = profile.full_name || "";
         profileForm.elements.phone.value = profile.phone || "";
