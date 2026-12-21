@@ -79,13 +79,13 @@
             <p>Vos coordonnées seront enregistrées avec cette commande.</p>
           </div>
           <label for="checkout-name">Nom complet</label>
-          <input id="checkout-name" name="customer_name" type="text" autocomplete="name" maxlength="100" required>
+          <input id="checkout-name" name="customer_name" type="text" autocomplete="name" minlength="2" maxlength="100" required>
           <label for="checkout-phone">Téléphone</label>
-          <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" maxlength="40" required>
+          <input id="checkout-phone" name="phone" type="tel" autocomplete="tel" minlength="6" maxlength="40" pattern="[0-9()+ .-]{6,40}" title="Utilisez 6 à 40 caractères : chiffres, espaces, +, parenthèses, points ou tirets." required>
           <label for="checkout-address">Adresse de livraison</label>
-          <input id="checkout-address" name="delivery_address" type="text" autocomplete="street-address" maxlength="200" required>
+          <input id="checkout-address" name="delivery_address" type="text" autocomplete="street-address" minlength="5" maxlength="200" required>
           <label for="checkout-city">Ville</label>
-          <input id="checkout-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required>
+          <input id="checkout-city" name="city" type="text" autocomplete="address-level2" minlength="2" maxlength="100" required>
           <label for="checkout-payment">Mode de paiement souhaité</label>
           <select id="checkout-payment" name="payment_method" required>
             <option value="cash_on_delivery">Paiement à la livraison</option>
