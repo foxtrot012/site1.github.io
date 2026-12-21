@@ -3,89 +3,128 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Votre espace client Kam’s Shop.">
-  <title>Mon compte | Kam’s Shop</title>
+  <meta name="description" content="Gérez votre profil et suivez vos commandes Kam’s Shop.">
+  <title>Mon espace client | Kam’s Shop</title>
   <link rel="icon" type="image/x-icon" href="Icon.ico">
   <link rel="stylesheet" href="login.css">
   <link rel="stylesheet" href="auth-runtime.css">
+  <link rel="stylesheet" href="compte.css">
 </head>
-<body data-auth-page="account">
-  <header class="auth-header">
+<body class="account-page" data-auth-page="account">
+  <header class="auth-header account-header">
     <a class="brand" href="index.html" aria-label="Kam’s Shop, accueil">
       <img src="Icon.ico" alt="">
       <span>Kam’s Shop<small>La boutique en ligne</small></span>
     </a>
-    <a class="back-home" href="index.html"><span aria-hidden="true">←</span> Retour à la boutique</a>
+    <nav class="account-header-actions" aria-label="Liens rapides">
+      <a class="account-header-link" href="index.html#catalogue">Boutique</a>
+      <a class="account-header-link" href="panier.html">Panier <span id="cart-count" aria-label="articles dans le panier">0</span></a>
+      <button class="account-sign-out" id="sign-out" type="button">Se déconnecter</button>
+    </nav>
   </header>
 
-  <main class="auth-main">
-    <section class="auth-layout" aria-labelledby="welcome-title">
-      <div class="auth-story">
-        <p class="eyebrow">Kam’s Shop · Espace client</p>
-        <h1 id="welcome-title">Bienvenue chez vous.</h1>
-        <p class="story-copy">Votre session est protégée. Vous pourrez retrouver ici les services liés à votre compte.</p>
-        <div class="story-decoration" aria-hidden="true">
-          <span class="decoration-orbit"></span>
-          <span class="decoration-dot"></span>
-          <div class="decoration-card">
-            <span class="decoration-icon">✦</span>
-            <span>Votre boutique,<br>à portée de main.</span>
+  <main class="account-main">
+    <section class="account-hero">
+      <div>
+        <p class="account-eyebrow">Kam’s Shop · Votre espace personnel</p>
+        <h1>Bonjour <span id="account-name">et bienvenue</span></h1>
+        <p>Retrouvez vos commandes, gardez vos coordonnées à jour et reprenez vos achats facilement.</p>
+      </div>
+      <a class="account-hero-action" href="index.html#catalogue">Découvrir la boutique <span aria-hidden="true">↗</span></a>
+    </section>
+
+    <div class="auth-notice account-notice" id="auth-status" role="status" aria-live="polite">
+      <span class="notice-icon" aria-hidden="true">i</span>
+      <p class="auth-status-text">Vérification de votre session…</p>
+    </div>
+
+    <section class="account-dashboard" id="account-panel" hidden>
+      <aside class="account-sidebar">
+        <div class="account-sidebar-profile">
+          <span class="account-avatar" aria-hidden="true">KS</span>
+          <div>
+            <p>Compte connecté</p>
+            <strong id="account-email"></strong>
           </div>
         </div>
-        <a class="story-link" href="index.html">Continuer mes achats <span aria-hidden="true">↗</span></a>
-      </div>
+        <nav class="account-sidebar-nav" aria-label="Dans votre espace">
+          <a href="#account-overview">Vue d’ensemble</a>
+          <a href="#orders">Mes commandes</a>
+          <a href="#profile">Mes informations</a>
+          <a href="panier.html">Mon panier <span aria-hidden="true">↗</span></a>
+        </nav>
+        <a class="admin-entry" id="admin-link" href="admin.html" hidden>Administration <span aria-hidden="true">→</span></a>
+        <p class="account-sidebar-help">Vos informations servent à préparer la livraison de vos commandes.</p>
+      </aside>
 
-      <div class="auth-card">
-        <div class="card-heading">
-          <p class="card-kicker">Espace client</p>
-          <h2>Mon compte</h2>
-          <p>Vous êtes connecté avec cette adresse e-mail.</p>
-        </div>
-        <div class="auth-notice" id="auth-status" role="status" aria-live="polite">
-          <span class="notice-icon" aria-hidden="true">i</span>
-          <p class="auth-status-text">Vérification de votre session…</p>
-        </div>
-        <div class="account-panel" id="account-panel" hidden>
-          <section class="account-identity" aria-label="Compte de connexion">
-            <h3>Adresse e-mail</h3>
-            <p class="account-email" id="account-email"></p>
-          </section>
+      <div class="account-content">
+        <section class="account-overview" id="account-overview" aria-label="Résumé du compte">
+          <article class="account-stat-card account-stat-highlight">
+            <span>Commandes passées</span>
+            <strong id="account-order-count">—</strong>
+            <small>Dans votre espace client</small>
+          </article>
+          <article class="account-stat-card">
+            <span>À suivre</span>
+            <strong id="account-active-count">—</strong>
+            <small>En attente ou en préparation</small>
+          </article>
+          <article class="account-stat-card account-stat-link">
+            <span>Votre panier</span>
+            <strong>Prêt quand vous l’êtes</strong>
+            <a href="panier.html">Voir le panier <span aria-hidden="true">→</span></a>
+          </article>
+        </section>
 
-          <form class="login-form profile-form" id="profile-form" method="post" autocomplete="on">
-            <div class="profile-form-heading">
-              <h3>Informations client</h3>
-              <p>Ces informations restent associées à votre compte.</p>
+        <section class="account-panel-section" id="orders" aria-labelledby="orders-title">
+          <div class="account-section-heading">
+            <div>
+              <p class="account-section-kicker">Suivi personnel</p>
+              <h2 id="orders-title">Mes commandes</h2>
             </div>
+            <a href="index.html#catalogue">Continuer mes achats <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="account-section-status" id="orders-status" role="status" aria-live="polite">Chargement de vos commandes…</p>
+          <div class="account-order-list" id="account-order-list"></div>
+        </section>
 
-            <label for="profile-full-name">Nom complet</label>
-            <input id="profile-full-name" name="full_name" type="text" autocomplete="name" maxlength="100" required>
-
-            <label for="profile-phone">Téléphone</label>
-            <input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
-
-            <label for="profile-address">Adresse</label>
-            <input id="profile-address" name="delivery_address" type="text" autocomplete="street-address" maxlength="200">
-
-            <label for="profile-city">Ville</label>
-            <input id="profile-city" name="city" type="text" autocomplete="address-level2" maxlength="100">
-
+        <section class="account-panel-section" id="profile" aria-labelledby="profile-title">
+          <div class="account-section-heading">
+            <div>
+              <p class="account-section-kicker">Pour une livraison plus simple</p>
+              <h2 id="profile-title">Mes informations</h2>
+            </div>
+          </div>
+          <form class="login-form profile-form account-profile-form" id="profile-form" method="post" autocomplete="on">
+            <div class="profile-form-heading">
+              <h3>Coordonnées de livraison</h3>
+              <p>Ces informations sont enregistrées dans votre profil et pourront être reprises au moment de commander.</p>
+            </div>
+            <div class="account-form-grid">
+              <label for="profile-full-name">Nom complet</label>
+              <input id="profile-full-name" name="full_name" type="text" autocomplete="name" maxlength="100" required>
+              <label for="profile-phone">Téléphone</label>
+              <input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+              <label for="profile-address">Adresse</label>
+              <input id="profile-address" name="delivery_address" type="text" autocomplete="street-address" maxlength="200">
+              <label for="profile-city">Ville</label>
+              <input id="profile-city" name="city" type="text" autocomplete="address-level2" maxlength="100">
+            </div>
             <button class="submit-button" type="submit">Enregistrer mes informations</button>
           </form>
-
-          <a class="admin-entry" id="admin-link" href="admin.html" hidden>Administration du site <span aria-hidden="true">→</span></a>
-          <button class="submit-button" id="sign-out" type="button">Se déconnecter</button>
-        </div>
+        </section>
       </div>
     </section>
   </main>
 
-  <footer class="auth-footer">
+  <footer class="auth-footer account-footer">
     <p>© 2026 Kam’s Shop · Conakry, Guinée</p>
     <a href="mailto:moussakamissoko078@gmail.com">Besoin d’aide&nbsp;?</a>
   </footer>
-
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script defer src="supabase-client.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="cart.js"></script>
   <script defer src="auth.js"></script>
 </body>
 </html>
