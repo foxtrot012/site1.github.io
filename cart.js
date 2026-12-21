@@ -287,11 +287,11 @@
     if (message.includes("invalid item quantity")) {
       return "La quantité de chaque article doit être comprise entre 1 et 20.";
     }
-    if (message.includes("invalid order item")) {
-      return "Un article du panier est invalide. Retirez-le puis ajoutez-le de nouveau.";
-    }
     if (message.includes("invalid order items")) {
       return "Le panier doit contenir entre 1 et 15 articles. Vérifiez votre sélection puis réessayez.";
+    }
+    if (message.includes("invalid order item")) {
+      return "Un article du panier est invalide. Retirez-le puis ajoutez-le de nouveau.";
     }
     if (message.includes("no longer available")) {
       return "Un article de votre panier n’est plus disponible. Retirez-le puis réessayez.";
