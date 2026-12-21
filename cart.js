@@ -10,11 +10,11 @@
   const checkoutForm = document.querySelector("#checkout-form");
   const submitButton = document.querySelector("#place-order");
 
-  if (!countNode || !itemsNode || !checkoutForm) return;
 
   let cart = loadCart();
   let catalogProducts = new Map();
   let catalogLoaded = false;
+  let catalogLoadFailed = false;
   let authReady = false;
   let signedIn = false;
 
@@ -58,97 +58,110 @@
 
   function render() {
     const count = cart.reduce((sum, item) => sum + item.quantity, 0);
-    countNode.textContent = String(count);
-    countNode.setAttribute("aria-label", count + (count > 1 ? " articles dans le panier" : " article dans le panier"));
-    emptyNode.hidden = cart.length > 0;
-    itemsNode.replaceChildren();
+    if (countNode) {
+      countNode.textContent = String(count);
+      countNode.setAttribute("aria-label", count + (count > 1 ? " articles dans le panier" : " article dans le panier"));
+    }
 
     let total = 0n;
     let unavailable = false;
 
-    cart.forEach((item) => {
-      const product = currentProduct(item);
-      const available = !catalogLoaded || Boolean(product);
-      if (!available) unavailable = true;
-      if (product) {
-        item.name = product.name || item.name;
-        item.price_gnf = String(product.price_gnf);
-        item.image_url = product.image_url || "";
-      }
-      try {
-        total += BigInt(item.price_gnf) * BigInt(item.quantity);
-      } catch {
-        unavailable = true;
-      }
+    if (itemsNode) {
+      if (emptyNode) emptyNode.hidden = cart.length > 0;
+      itemsNode.replaceChildren();
 
-      const row = document.createElement("article");
-      row.className = "cart-item";
+      cart.forEach((item) => {
+        const product = currentProduct(item);
+        const available = !catalogLoaded || catalogLoadFailed || Boolean(product);
+        if (!available) unavailable = true;
+        if (product) {
+          item.name = product.name || item.name;
+          item.price_gnf = String(product.price_gnf);
+          item.image_url = product.image_url || "";
+        }
+        try {
+          total += BigInt(item.price_gnf) * BigInt(item.quantity);
+        } catch {
+          unavailable = true;
+        }
 
-      if (item.image_url) {
-        const image = document.createElement("img");
-        image.className = "cart-item-image";
-        image.src = item.image_url;
-        image.alt = "";
-        image.loading = "lazy";
-        row.append(image);
-      }
+        const row = document.createElement("article");
+        row.className = "cart-item";
+        if (item.image_url) {
+          const image = document.createElement("img");
+          image.className = "cart-item-image";
+          image.src = item.image_url;
+          image.alt = "";
+          image.loading = "lazy";
+          row.append(image);
+        }
 
-      const copy = document.createElement("div");
-      copy.className = "cart-item-copy";
-      const title = document.createElement("h3");
-      title.textContent = item.name;
-      copy.append(title);
+        const copy = document.createElement("div");
+        copy.className = "cart-item-copy";
+        const title = document.createElement("h3");
+        title.textContent = item.name;
+        copy.append(title);
 
-      const price = document.createElement("p");
-      price.className = "cart-item-price";
-      price.textContent = formatPrice(item.price_gnf);
-      copy.append(price);
+        const price = document.createElement("p");
+        price.className = "cart-item-price";
+        price.textContent = formatPrice(item.price_gnf);
+        copy.append(price);
 
-      if (!available) {
-        const warning = document.createElement("p");
-        warning.className = "cart-item-warning";
-        warning.textContent = "Cet article n’est plus disponible.";
-        copy.append(warning);
-      }
+        if (!available) {
+          const warning = document.createElement("p");
+          warning.className = "cart-item-warning";
+          warning.textContent = "Cet article n’est plus disponible.";
+          copy.append(warning);
+        }
 
-      const controls = document.createElement("div");
-      controls.className = "cart-item-controls";
+        const controls = document.createElement("div");
+        controls.className = "cart-item-controls";
+        const decrease = document.createElement("button");
+        decrease.type = "button";
+        decrease.className = "cart-quantity-button";
+        decrease.textContent = "−";
+        decrease.setAttribute("aria-label", "Retirer un " + item.name);
+        decrease.disabled = item.quantity <= 1;
+        decrease.addEventListener("click", () => changeQuantity(item.id, -1));
 
-      const decrease = document.createElement("button");
-      decrease.type = "button";
-      decrease.className = "cart-quantity-button";
-      decrease.textContent = "−";
-      decrease.setAttribute("aria-label", "Retirer un " + item.name);
-      decrease.disabled = item.quantity <= 1;
-      decrease.addEventListener("click", () => changeQuantity(item.id, -1));
+        const quantity = document.createElement("span");
+        quantity.className = "cart-quantity";
+        quantity.textContent = String(item.quantity);
 
-      const quantity = document.createElement("span");
-      quantity.className = "cart-quantity";
-      quantity.textContent = String(item.quantity);
+        const increase = document.createElement("button");
+        increase.type = "button";
+        increase.className = "cart-quantity-button";
+        increase.textContent = "+";
+        increase.setAttribute("aria-label", "Ajouter un " + item.name);
+        increase.disabled = item.quantity >= 20;
+        increase.addEventListener("click", () => changeQuantity(item.id, 1));
 
-      const increase = document.createElement("button");
-      increase.type = "button";
-      increase.className = "cart-quantity-button";
-      increase.textContent = "+";
-      increase.setAttribute("aria-label", "Ajouter un " + item.name);
-      increase.disabled = item.quantity >= 20;
-      increase.addEventListener("click", () => changeQuantity(item.id, 1));
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "cart-remove-button";
+        remove.textContent = "Retirer";
+        remove.addEventListener("click", () => removeItem(item.id));
 
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "cart-remove-button";
-      remove.textContent = "Retirer";
-      remove.addEventListener("click", () => removeItem(item.id));
+        controls.append(decrease, quantity, increase, remove);
+        row.append(copy, controls);
+        itemsNode.append(row);
+      });
+    } else {
+      cart.forEach((item) => {
+        try {
+          total += BigInt(item.price_gnf) * BigInt(item.quantity);
+        } catch {
+          unavailable = true;
+        }
+      });
+    }
 
-      controls.append(decrease, quantity, increase, remove);
-      row.append(copy, controls);
-      itemsNode.append(row);
-    });
-
-    totalNode.textContent = formatPrice(total.toString());
-    guestPrompt.hidden = !(cart.length && authReady && !signedIn);
-    checkoutForm.hidden = !(cart.length && authReady && signedIn);
-    submitButton.disabled = !(cart.length && authReady && signedIn && catalogLoaded && !unavailable);
+    if (totalNode) totalNode.textContent = formatPrice(total.toString());
+    if (guestPrompt) guestPrompt.hidden = !(cart.length && authReady && !signedIn);
+    if (checkoutForm) checkoutForm.hidden = !(cart.length && authReady && signedIn);
+    if (submitButton) {
+      submitButton.disabled = !(cart.length && authReady && signedIn && catalogLoaded && !catalogLoadFailed && !unavailable);
+    }
     saveCart();
   }
 
@@ -162,6 +175,38 @@
   function removeItem(id) {
     cart = cart.filter((item) => item.id !== id);
     render();
+  }
+
+  async function loadSelectedProducts() {
+    if (!itemsNode) return;
+    if (!cart.length) {
+      catalogLoaded = true;
+      render();
+      return;
+    }
+    if (!supabase) {
+      catalogLoadFailed = true;
+      if (statusNode) statusNode.textContent = "Le catalogue est indisponible. Rechargez la page pour vérifier les prix.";
+      render();
+      return;
+    }
+
+    try {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id, name, price_gnf, image_url")
+        .in("id", cart.map((item) => item.id))
+        .eq("is_active", true);
+      if (error) throw error;
+      catalogProducts = new Map((Array.isArray(data) ? data : []).map((product) => [String(product.id), product]));
+      catalogLoaded = true;
+      catalogLoadFailed = false;
+      render();
+    } catch {
+      catalogLoadFailed = true;
+      if (statusNode) statusNode.textContent = "Impossible de vérifier les articles. Rechargez la page puis réessayez.";
+      render();
+    }
   }
 
   window.addEventListener("kams-shop:catalog-loaded", (event) => {
@@ -195,7 +240,7 @@
     render();
   });
 
-  checkoutForm.addEventListener("submit", async (event) => {
+  if (checkoutForm) checkoutForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!checkoutForm.reportValidity() || !cart.length || !supabase || submitButton.disabled) return;
 
@@ -238,7 +283,7 @@
   });
 
   function prefillProfile(userId) {
-    if (!supabase || !userId) return;
+    if (!checkoutForm || !supabase || !userId) return;
     supabase.from("profiles")
       .select("full_name, phone, delivery_address, city")
       .eq("id", userId)
@@ -257,13 +302,13 @@
     supabase.auth.onAuthStateChange((_event, session) => {
       signedIn = Boolean(session && session.user);
       authReady = true;
-      if (signedIn) prefillProfile(session.user.id);
+      if (signedIn && checkoutForm) prefillProfile(session.user.id);
       render();
     });
     supabase.auth.getSession().then(({ data, error }) => {
       if (!error) {
         signedIn = Boolean(data.session && data.session.user);
-        if (signedIn) prefillProfile(data.session.user.id);
+        if (signedIn && checkoutForm) prefillProfile(data.session.user.id);
       }
       authReady = true;
       render();
@@ -277,5 +322,6 @@
     signedIn = false;
   }
 
+  if (itemsNode) loadSelectedProducts();
   render();
 })();
