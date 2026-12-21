@@ -7,6 +7,7 @@
   <title>Kam’s Shop | Boutique en ligne</title>
   <link rel="icon" type="image/x-icon" href="Icon.ico">
   <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="categories.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
@@ -24,7 +25,15 @@
 
       <nav class="site-nav" id="site-nav" aria-label="Navigation principale">
         <a class="nav-link" href="#accueil">Accueil</a>
-        <a class="nav-link" href="#categories">Catégories</a>
+        <details class="nav-category-menu">
+          <summary class="nav-link">Catégories</summary>
+          <div class="nav-category-dropdown">
+            <a href="index.html#categories">Toutes les catégories</a>
+            <a href="accessoires.html">Accessoires</a>
+            <a href="appareils.html">Appareils</a>
+            <a href="vetements.html">Vêtements</a>
+          </div>
+        </details>
         <a class="nav-link" href="#catalogue">Boutique</a>
         <a class="nav-link cart-nav-link" href="panier.html">Panier <span id="cart-count" aria-label="articles dans le panier">0</span></a>
         <a class="nav-link" href="#contact">Contact</a>
@@ -84,7 +93,7 @@
           <div class="category-card-copy">
             <h3>Accessoires</h3>
             <p>Découvrez les accessoires proposés par Kam’s Shop.</p>
-            <a class="category-explore" href="#catalogue" data-catalog-category="accessoires">Voir les accessoires <span aria-hidden="true">→</span></a>
+            <a class="category-explore" href="accessoires.html">Voir les accessoires <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
@@ -95,7 +104,7 @@
           <div class="category-card-copy">
             <h3>Appareils</h3>
             <p>Parcourez notre sélection d’appareils.</p>
-            <a class="category-explore" href="#catalogue" data-catalog-category="appareils">Voir les appareils <span aria-hidden="true">→</span></a>
+            <a class="category-explore" href="appareils.html">Voir les appareils <span aria-hidden="true">→</span></a>
           </div>
         </article>
 
@@ -106,7 +115,7 @@
           <div class="category-card-copy">
             <h3>Vêtements</h3>
             <p>Explorez les vêtements disponibles chez Kam’s Shop.</p>
-            <a class="category-explore" href="#catalogue" data-catalog-category="vetements">Voir les vêtements <span aria-hidden="true">→</span></a>
+            <a class="category-explore" href="vetements.html">Voir les vêtements <span aria-hidden="true">→</span></a>
           </div>
         </article>
       </div>
