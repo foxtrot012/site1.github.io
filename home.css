@@ -1048,6 +1048,20 @@ a {
   color: #7a3028;
 }
 
+#cart-count{
+display: inline-grid;
+min-width: 20px;
+height: 20px;
+margin-left: 5px;
+padding: 0 5px;
+place-items: center;
+border-radius: 999px;
+color: var(--deep);
+background: #eaf2e2;
+font-size: 0.73rem;
+font-weight: 800;
+line-height: 1;}
+
 .cart-empty,
 .cart-status {
   color: #607178;
