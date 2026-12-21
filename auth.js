@@ -119,7 +119,7 @@
         } else {
           form.reset();
           setFormMessage(
-            "Compte créé. Consultez votre boîte e-mail et confirmez votre adresse avant de vous connecter.",
+            "Compte créé. Ouvrez le lien reçu par e-mail : votre adresse sera confirmée et votre espace client s’actualisera automatiquement.",
             "success"
           );
         }
@@ -368,27 +368,53 @@
       }
     }
 
-    supabase.auth.getUser().then(async ({ data, error }) => {
-      if (error || !data.user) {
-        window.location.replace(pageUrl("login.html"));
-        return;
-      }
+    const callbackQuery = new URLSearchParams(window.location.search);
+    const callbackHash = new URLSearchParams(window.location.hash.slice(1));
+    const hasConfirmationCallback =
+      callbackQuery.has("code") ||
+      callbackQuery.has("error") ||
+      callbackHash.has("access_token") ||
+      callbackHash.has("error") ||
+      callbackHash.get("type") === "signup" ||
+      callbackHash.get("type") === "email";
+    let accountLoadStarted = false;
+    let loginRedirectStarted = false;
 
-      emailNode.textContent = data.user.email || "";
+    function redirectToLogin() {
+      if (loginRedirectStarted) return;
+      loginRedirectStarted = true;
+      window.location.replace(pageUrl("login.html"));
+    }
+
+    function clearAuthCallbackFromUrl() {
+      const cleanUrl = new URL(window.location.href);
+      ["code", "error", "error_code", "error_description", "access_token", "refresh_token", "token_type", "expires_in", "expires_at", "type"].forEach((key) => {
+        cleanUrl.searchParams.delete(key);
+      });
+      cleanUrl.hash = "";
+      window.history.replaceState(null, document.title, cleanUrl.pathname + cleanUrl.search);
+    }
+
+    async function loadAccount(user) {
+      emailNode.textContent = user.email || "";
       if (nameNode) {
-        const metadataName = data.user.user_metadata && data.user.user_metadata.full_name;
-        nameNode.textContent = metadataName || (data.user.email ? data.user.email.split("@")[0] : "et bienvenue");
+        const metadataName = user.user_metadata && user.user_metadata.full_name;
+        nameNode.textContent = metadataName || (user.email ? user.email.split("@")[0] : "et bienvenue");
       }
       panel.hidden = false;
+
+      if (hasConfirmationCallback) {
+        showStatus("Adresse e-mail confirmée. Votre espace client est en cours d’actualisation…", "success");
+      }
 
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
         .select("full_name, phone, delivery_address, city")
-        .eq("id", data.user.id)
+        .eq("id", user.id)
         .maybeSingle();
 
       if (profileError) {
-        showStatus("Le profil n’a pas pu être chargé. Vous pouvez réessayer plus tard.", "error");
+        showStatus(hasConfirmationCallback ? "Votre adresse est confirmée, mais le profil ne peut pas être chargé pour le moment." : "Le profil ne peut pas être chargé pour le moment.", "error");
       } else if (profileForm && profile) {
         profileForm.elements["full_name"].value = profile.full_name || "";
         profileForm.elements.phone.value = profile.phone || "";
@@ -404,9 +430,64 @@
         if (!adminError && isSiteAdmin) adminLink.hidden = false;
       }
 
-      if (!profileError && statusBox) statusBox.hidden = true;
+      if (!profileError && statusBox) {
+        if (hasConfirmationCallback) {
+          showStatus("Adresse e-mail confirmée. Votre espace client est à jour.", "success");
+        } else {
+          statusBox.hidden = true;
+        }
+      }
+    }
+
+    function acceptAuthenticatedUser(user) {
+      if (!user || accountLoadStarted) return;
+      accountLoadStarted = true;
+      if (hasConfirmationCallback) clearAuthCallbackFromUrl();
+      window.setTimeout(() => {
+        loadAccount(user).catch(() => {
+          showStatus("Impossible de charger votre espace client. Rechargez la page.", "error");
+        });
+      }, 0);
+    }
+
+    // Supabase détecte le lien de confirmation au chargement et émet SIGNED_IN.
+    // S'abonner permet d'actualiser l'espace même si l'échange du lien est encore en cours.
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (session && session.user) acceptAuthenticatedUser(session.user);
+    });
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (data && data.session && data.session.user) {
+        acceptAuthenticatedUser(data.session.user);
+        return;
+      }
+      if (hasConfirmationCallback) {
+        const callbackError = callbackHash.get("error") || callbackQuery.get("error");
+        showStatus(
+          callbackError
+            ? "Le lien de confirmation est invalide ou expiré. Demandez un nouveau lien puis réessayez."
+            : "Confirmation en cours. Votre espace client va s’actualiser automatiquement…",
+          callbackError ? "error" : "info"
+        );
+        if (!callbackError) {
+          window.setTimeout(() => {
+            if (!accountLoadStarted) {
+              showStatus("La confirmation n’a pas pu être finalisée. Ouvrez le lien depuis le même navigateur ou reconnectez-vous.", "error");
+            }
+          }, 10000);
+        }
+        return;
+      }
+      if (error) {
+        showStatus("Impossible de vérifier votre session. Reconnectez-vous puis réessayez.", "error");
+      }
+      redirectToLogin();
     }).catch(() => {
-      showStatus("Impossible de charger votre espace client. Rechargez la page.", "error");
+      if (hasConfirmationCallback) {
+        showStatus("La confirmation n’a pas pu être vérifiée. Ouvrez le lien depuis le même navigateur ou reconnectez-vous.", "error");
+      } else {
+        redirectToLogin();
+      }
     });
 
     if (profileForm) {
