@@ -21,7 +21,7 @@
     <div class="admin-intro">
       <p class="admin-kicker">Espace réservé</p>
       <h1>Gestion de la boutique</h1>
-      <p>Gérez les produits et consultez les informations des clients.</p>
+      <p>Gérez les produits, les commandes et l’accès aux comptes clients.</p>
     </div>
 
     <div class="admin-status" id="admin-status" role="status" aria-live="polite">
@@ -118,10 +118,14 @@
           <div class="admin-panel-heading">
             <div>
               <p class="admin-kicker">Comptes clients</p>
-              <h2>Clients</h2>
+              <h2>Utilisateurs</h2>
             </div>
           </div>
-          <p class="panel-status" id="customer-status" role="status" aria-live="polite">Chargement des clients…</p>
+          <div class="user-list-tools">
+            <label class="visually-hidden" for="customer-search">Rechercher un utilisateur</label>
+            <input id="customer-search" type="search" placeholder="Rechercher par nom ou e-mail…" autocomplete="off">
+            <p class="panel-status" id="customer-status" role="status" aria-live="polite">Chargement des comptes…</p>
+          </div>
           <div class="admin-customer-list" id="customer-list"></div>
         </section>
       </div>
