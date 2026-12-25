@@ -14,7 +14,7 @@
   };
 
   let products = [];
-  let activeCategory = "all";
+  let activeCategory = categoryNames[grid.dataset.category] ? grid.dataset.category : "all";
   let query = "";
 
   const normalize = (value) =>
@@ -132,7 +132,11 @@
     grid.replaceChildren(...visible.map(makeProductCard));
 
     if (!visible.length) {
-      status.textContent = "Aucun article ne correspond à cette recherche.";
+      status.textContent = normalizedQuery
+        ? "Aucun article ne correspond à cette recherche."
+        : activeCategory !== "all"
+          ? "Aucun article n’est encore disponible dans cette catégorie."
+          : "Aucun article n’est encore disponible.";
     } else {
       status.textContent = visible.length === 1
         ? "1 article disponible."
